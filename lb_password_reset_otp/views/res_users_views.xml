@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit Res Users Form View -->
+    <record id="view_users_form_otp_verification" model="ir.ui.view">
+        <field name="name">res.users.form.delivery.partner</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add Dedicated Notebook Tab for Delivery Partner Information -->
+
+             <xpath expr="//notebook" position="inside">
+                <page string="Password Reset OTP"
+                      name="lb_password_reset_otp"
+                      groups="base.group_system">
+
+                    <group string="Email OTP">
+                        <field name="lb_email_otp_expiry" readonly="1"/>
+                        <field name="lb_email_otp_attempts" readonly="1"/>
+                        <field name="lb_email_otp_last_sent" readonly="1"/>
+                    </group>
+
+                    <group string="WhatsApp OTP">
+                        <field name="lb_whatsapp_otp_expiry" readonly="1"/>
+                        <field name="lb_whatsapp_otp_attempts" readonly="1"/>
+                        <field name="lb_whatsapp_otp_last_sent" readonly="1"/>
+                    </group>
+
+                    <group string="Password Reset Token">
+                        <field name="lb_reset_token_expiry" readonly="1"/>
+                    </group>
+
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
