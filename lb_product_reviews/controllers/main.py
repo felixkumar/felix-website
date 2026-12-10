@@ -313,18 +313,18 @@ class SaleOrderAPIController(http.Controller):
         """
         payload = request.jsonrequest
 
-    # Print complete incoming payload
-    _logger.info("========== RAZORPAY PAYMENT API ==========")
-    _logger.info("Incoming Payload: %s", json.dumps(
-        payload, indent=4, default=str
-    ))
+        # Print complete incoming payload
+        _logger.info("========== RAZORPAY PAYMENT API ==========")
+        _logger.info("Incoming Payload: %s", json.dumps(
+            payload, indent=4, default=str
+        ))
 
-    # Print individual keys and values
-    if isinstance(payload, dict):
-        for key, value in payload.items():
-            _logger.info("Received Field: %s = %s", key, value)
+        # Print individual keys and values
+        if isinstance(payload, dict):
+            for key, value in payload.items():
+                _logger.info("Received Field: %s = %s", key, value)
 
-    _logger.info("========== END REQUEST DATA ==========")
+        _logger.info("========== END REQUEST DATA ==========")
         # 1. Fetch Sale Order with elevated permissions
         order = request.env['sale.order'].sudo().browse(order_id)
         if not order.exists():
