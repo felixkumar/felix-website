@@ -268,6 +268,31 @@ class SaleOrderAPIController(http.Controller):
             }
 
 
+    @http.route(
+        "/api/v1/sale/razorpay_config",
+        type="json",
+        auth="public",
+        methods=["POST"],
+        csrf=False,
+    )
+    def get_razorpay_config(self, company_id=None, **kwargs):
+        domain = [("code", "=", "razorpay"), ("state", "in", ["test", "enabled"])]
+        if company_id:
+            domain.append(("company_id", "=", int(company_id)))
+
+        provider = request.env["payment.provider"].sudo().search(domain, limit=1)
+        if not provider:
+            return {"status": "error", "message": "Active Razorpay provider not found"}
+
+        return {
+            "status": "success",
+            "data": {
+                "provider_id": provider.id,
+                "state": provider.state,
+                "key_id": provider.razorpay_key_id,
+                "razorpay_key_secret": provider.razorpay_key_secret
+            },
+        }
 
     @http.route('/api/v1/sale/process_razorpay_payment', type='json', auth='public', methods=['POST'], csrf=False)
     def process_razorpay_payment(
