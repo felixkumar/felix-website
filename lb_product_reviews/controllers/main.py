@@ -294,47 +294,63 @@ class SaleOrderAPIController(http.Controller):
             },
         }
 
-    @http.route('/api/v1/sale/process_razorpay_payment', type='json', auth='public', methods=['POST'], csrf=False)
+    CANCELED_OR_FAILED_STATUSES = {
+        'failed',
+        'failure',
+        'cancel',
+        'cancelled',
+        'user_cancelled',
+        'dismissed',
+        'aborted',
+    }
+    
+    @http.route(
+        '/api/v1/sale/process_razorpay_payment',
+        type='json',
+        auth='public',
+        methods=['POST'],
+        csrf=False,
+    )
     def process_razorpay_payment(
-        self, 
-        order_id, 
-        journal_id, 
-        razorpay_payment_id, 
-        razorpay_order_id=None, 
-        razorpay_signature=None, 
-        payment_status='success', 
-        payment_method_line_id=None, 
-        error_message=None,
-        **kwargs
+            self,
+            order_id,
+            journal_id,
+            razorpay_payment_id=None,
+            razorpay_order_id=None,
+            razorpay_signature=None,
+            payment_status='success',
+            payment_method_line_id=None,
+            error_message=None,
+            **kwargs
     ):
         """
-        Odoo 18 Mobile API: Verifies Razorpay Signature, processes payment idempotently,
-        confirms SO, creates/posts Invoice, and registers Payment.
+        Odoo 18 Mobile API: Rejects canceled/failed payments safely, verifies
+        Razorpay signature, processes payment idempotently, confirms SO,
+        creates/posts Invoice, and registers Payment.
         """
-        payload = request.jsonrequest
+        payload = request.get_json_data() if request.httprequest.data else {}
 
-        # Print complete incoming payload
         _logger.info("========== RAZORPAY PAYMENT API ==========")
-        _logger.info("Incoming Payload: %s", json.dumps(
-            payload, indent=4, default=str
-        ))
+        _logger.info("Incoming Payload: %s", json.dumps(payload, indent=4, default=str))
 
-        # Print individual keys and values
         if isinstance(payload, dict):
             for key, value in payload.items():
                 _logger.info("Received Field: %s = %s", key, value)
 
         _logger.info("========== END REQUEST DATA ==========")
-        # 1. Fetch Sale Order with elevated permissions
+
+        # 1. Fetch Sale Order
         order = request.env['sale.order'].sudo().browse(order_id)
         if not order.exists():
             return {
                 'status': 'error',
-                'message': f'Sale Order ID {order_id} not found.'
+                'message': f'Sale Order ID {order_id} not found.',
             }
 
         # 2. Idempotency Check: Prevent duplicate payment processing
-        paid_invoices = order.invoice_ids.filtered(lambda inv: inv.state == 'posted' and inv.payment_state in ('paid', 'in_payment'))
+        paid_invoices = order.invoice_ids.filtered(
+            lambda inv: inv.state == 'posted' and inv.payment_state in ('paid', 'in_payment')
+        )
         if paid_invoices:
             invoice = paid_invoices[0]
             return {
@@ -344,42 +360,64 @@ class SaleOrderAPIController(http.Controller):
                 'invoice_id': invoice.id,
                 'invoice_number': invoice.name,
                 'payment_state': invoice.payment_state,
-                'message': 'This order has already been paid and processed.'
+                'message': 'This order has already been paid and processed.',
             }
 
-        # 3. Check Payment Status from Frontend
-        if payment_status.lower() in ('failed', 'failure', 'cancel'):
+        # 3. Check Payment Status & Require a Valid Razorpay Payment ID
+        normalized_status = (
+            payment_status.strip().lower()
+            if isinstance(payment_status, str)
+            else ''
+        )
+        clean_payment_id = (
+            razorpay_payment_id.strip()
+            if isinstance(razorpay_payment_id, str)
+            else razorpay_payment_id
+        )
+
+        if normalized_status in self.CANCELED_OR_FAILED_STATUSES or not clean_payment_id:
             return {
                 'status': 'payment_failed',
                 'order_id': order.id,
                 'order_state': order.state,
                 'payment_state': 'not_paid',
-                'razorpay_payment_id': razorpay_payment_id,
-                'message': error_message or 'Payment was canceled or failed on Razorpay.'
+                'razorpay_payment_id': clean_payment_id,
+                'message': (
+                        error_message
+                        or 'Payment was canceled, failed, or missing a valid razorpay_payment_id.'
+                ),
             }
 
-        # 4. Mandatory Signature Verification
-        razorpay_secret = request.env['ir.config_parameter'].sudo().get_param('razorpay.secret_key')
-        
-        if razorpay_secret:
-            if not razorpay_order_id or not razorpay_signature:
-                return {
-                    'status': 'error',
-                    'message': 'Security validation failed: Missing razorpay_order_id or razorpay_signature.'
-                }
+        # 4. Mandatory Signature Verification (Fail Closed)
+        razorpay_secret = (
+            request.env['ir.config_parameter'].sudo().get_param('razorpay.secret_key')
+        )
+        if not razorpay_secret:
+            return {
+                'status': 'error',
+                'message': 'Server configuration error: razorpay.secret_key is not set.',
+            }
 
-            msg = f"{razorpay_order_id}|{razorpay_payment_id}"
-            generated_signature = hmac.new(
-                razorpay_secret.encode('utf-8'),
-                msg.encode('utf-8'),
-                hashlib.sha256
-            ).hexdigest()
+        if not razorpay_order_id or not razorpay_signature:
+            return {
+                'status': 'error',
+                'message': (
+                    'Security validation failed: Missing razorpay_order_id or razorpay_signature.'
+                ),
+            }
 
-            if not hmac.compare_digest(generated_signature, razorpay_signature):
-                return {
-                    'status': 'error',
-                    'message': 'Razorpay signature verification failed. Invalid request payload.'
-                }
+        msg = f"{razorpay_order_id}|{clean_payment_id}"
+        generated_signature = hmac.new(
+            razorpay_secret.encode('utf-8'),
+            msg.encode('utf-8'),
+            hashlib.sha256,
+        ).hexdigest()
+
+        if not hmac.compare_digest(generated_signature, razorpay_signature):
+            return {
+                'status': 'error',
+                'message': 'Razorpay signature verification failed. Invalid request payload.',
+            }
 
         # 5. Business Logic Flow
         try:
@@ -387,7 +425,7 @@ class SaleOrderAPIController(http.Controller):
             if order.state in ('draft', 'sent'):
                 order.action_confirm()
 
-            # Step B: Generate Invoice (Handle existing draft invoices or create new)
+            # Step B: Generate Invoice (Reuse existing draft invoices or create new)
             invoices = order.invoice_ids.filtered(lambda i: i.state == 'draft')
             if not invoices:
                 invoices = order._create_invoices()
@@ -395,7 +433,7 @@ class SaleOrderAPIController(http.Controller):
             if not invoices:
                 return {
                     'status': 'error',
-                    'message': 'Failed to generate invoice for the sales order.'
+                    'message': 'Failed to generate invoice for the sales order.',
                 }
 
             # Step C: Validate / Post Invoice
@@ -407,7 +445,7 @@ class SaleOrderAPIController(http.Controller):
             if not journal.exists():
                 return {
                     'status': 'error',
-                    'message': f'Journal ID {journal_id} not found.'
+                    'message': f'Journal ID {journal_id} not found.',
                 }
 
             # Step E: Resolve Inbound Payment Method Line
@@ -417,22 +455,26 @@ class SaleOrderAPIController(http.Controller):
             if not payment_method_line_id:
                 return {
                     'status': 'error',
-                    'message': f'No valid inbound payment method configured for Journal ID {journal_id}.'
+                    'message': (
+                        f'No valid inbound payment method configured for Journal ID {journal_id}.'
+                    ),
                 }
 
             # Step F: Register Payment via Odoo 18 Wizard
-            payment_memo = f"Razorpay ID: {razorpay_payment_id}"
+            payment_memo = f"Razorpay ID: {clean_payment_id}"
 
-            payment_wizard = request.env['account.payment.register'].sudo().with_context(
-                active_model='account.move',
-                active_ids=invoices.ids
-            ).create({
-                'journal_id': journal_id,
-                'payment_method_line_id': payment_method_line_id,
-                'amount': invoice.amount_residual,
-                'payment_date': fields.Date.today(),
-                'communication': payment_memo,
-            })
+            payment_wizard = (
+                request.env['account.payment.register']
+                .sudo()
+                .with_context(active_model='account.move', active_ids=invoices.ids)
+                .create({
+                    'journal_id': journal_id,
+                    'payment_method_line_id': payment_method_line_id,
+                    'amount': invoice.amount_residual,
+                    'payment_date': fields.Date.today(),
+                    'communication': payment_memo,
+                })
+            )
 
             payments = payment_wizard._create_payments()
 
@@ -447,17 +489,19 @@ class SaleOrderAPIController(http.Controller):
                 'invoice_number': invoice.name,
                 'invoice_state': invoice.state,
                 'payment_state': invoice.payment_state,
-                'razorpay_payment_id': razorpay_payment_id,
+                'razorpay_payment_id': clean_payment_id,
                 'razorpay_order_id': razorpay_order_id,
                 'payment_ids': payments.ids,
-                'message': 'Razorpay payment processed, invoice validated, and payment registered successfully.'
+                'message': (
+                    'Razorpay payment processed, invoice validated, and payment registered successfully.'
+                ),
             }
 
         except Exception as e:
-            _logger.exception(f"Razorpay processing error for Order {order_id}: {str(e)}")
+            _logger.exception("Razorpay processing error for Order %s: %s", order_id, str(e))
             return {
                 'status': 'error',
-                'message': f'Internal Processing Error: {str(e)}'
+                'message': f'Internal Processing Error: {str(e)}',
             }
 
 class SaleCouponAPI(http.Controller):
