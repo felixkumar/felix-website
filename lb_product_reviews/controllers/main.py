@@ -305,7 +305,7 @@ class SaleOrderAPIController(http.Controller):
     }
     
     @http.route(
-        '/api/v1/sale/process_razorpay_payment',
+        '/api/v1/sale/process_razorpay_payments',
         type='json',
         auth='public',
         methods=['POST'],
