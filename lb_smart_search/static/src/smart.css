@@ -1,0 +1,3 @@
+.lb-live-panel .lb-live-correction{background:#ecf7de;color:#104331;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between}
+.lb-live-panel .lb-live-correction[aria-selected=true],.lb-live-panel .lb-live-correction:hover{background:#d4efad}
+.lb-live-correction .lb-live-name strong{white-space:normal;overflow-wrap:anywhere}
