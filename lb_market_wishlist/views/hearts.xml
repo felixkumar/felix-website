@@ -1,0 +1,45 @@
+<odoo>
+  <template id="heart_icon" name="Wishlist icon">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 21 3.7 12.8C-2 6.8 6.2 -1 12 5.8 17.8 -1 26 6.8 20.3 12.8Z"/>
+    </svg>
+  </template>
+  <template id="heart" name="Save item">
+    <button t-if="variant and not tmpl.attribute_line_ids and tmpl.type != 'combo'" type="button" class="lb-heart"
+            t-att-data-lb-variant="variant" t-att-data-label="tmpl.name"
+            t-att-aria-label="'Save ' + tmpl.name" aria-pressed="false" disabled="disabled">
+      <t t-call="lb_market_wishlist.heart_icon"/>
+    </button>
+    <a t-else="" class="lb-heart" t-att-href="tmpl.website_url" title="Choose options to save" t-att-aria-label="'Choose options for ' + tmpl.name">
+      <t t-call="lb_market_wishlist.heart_icon"/>
+    </a>
+  </template>
+  <template id="market_navigation" inherit_id="lb_fresh_market.navigation" name="Wishlist shortcut">
+    <xpath expr="//a[@href='/shop/cart']" position="before">
+      <a href="/shop/wishlist" class="lb-saved-link" aria-label="Open wishlist">
+        <t t-call="lb_market_wishlist.heart_icon"/>
+        <span>Wishlist</span><b aria-live="polite" class="lb-saved-number">–</b>
+      </a>
+    </xpath>
+    <xpath expr="//nav[hasclass('lb-links')]" position="after">
+      <div class="lb-saved-notice" role="status" aria-live="polite" hidden="hidden"><span/><a href="/shop/wishlist">View wishlist →</a></div>
+    </xpath>
+  </template>
+  <template id="market_cards" inherit_id="lb_fresh_market.shelf" name="Grocery wishlist buttons">
+    <xpath expr="//article/t[@t-set='info']" position="after">
+      <t t-call="lb_market_wishlist.heart">
+        <t t-set="tmpl" t-value="p"/>
+        <t t-set="variant" t-value="info.get('product_id')"/>
+      </t>
+    </xpath>
+  </template>
+  <template id="breakfast_cards" inherit_id="lb_fresh_market.market" priority="90" name="Breakfast wishlist buttons">
+    <!-- Use the first rendered breakfast block. Without breakfast, insert a guarded no-op after the category rail. -->
+    <xpath expr="//section[@id='lb-breakfast']//article/t[@t-set='price_info'] | //div[@id='lb-rail'][not(//section[@id='lb-breakfast']//article/t[@t-set='price_info'])]" position="after">
+      <t t-if="meal and price_info" t-call="lb_market_wishlist.heart">
+        <t t-set="tmpl" t-value="meal"/>
+        <t t-set="variant" t-value="price_info.get('product_id')"/>
+      </t>
+    </xpath>
+  </template>
+</odoo>

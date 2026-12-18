@@ -1,0 +1,28 @@
+<odoo>
+  <template id="homepage" inherit_id="lb_fresh_market.market" name="Enable homepage app promotion">
+    <xpath expr="//t[@t-call='lb_fresh_market.shelf']" position="inside">
+      <t t-set="lb_show_promo" t-value="True"/>
+    </xpath>
+  </template>
+  <template id="shelf_promo" inherit_id="lb_fresh_market.shelf" name="Google Play shelf card">
+    <xpath expr="//div[hasclass('lb-shelf')]" position="inside">
+      <aside t-if="lb_show_promo" class="lb-play" aria-label="LB Fresh Basket Android app">
+        <div>
+          <small>LB FRESH BASKET · ANDROID</small>
+          <h3>Groceries in<br/><em>your pocket.</em></h3>
+          <p>Order from LB Mart on your phone.</p>
+          <a href="https://play.google.com/store/apps/details?id=com.lbfreshapp&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer">Get it on Google Play ↗</a>
+        </div>
+        <figure>
+          <img src="/lb_app_promo/static/src/play.png" width="144" height="144" alt="Scan to open LB Fresh Basket on Google Play"/>
+          <figcaption>Scan to download</figcaption>
+        </figure>
+      </aside>
+    </xpath>
+  </template>
+  <template id="nav_promo" inherit_id="lb_fresh_market.navigation" name="Android download link">
+    <xpath expr="//nav[hasclass('lb-links')]/a[1]" position="after">
+      <a class="lb-play-link" href="https://play.google.com/store/apps/details?id=com.lbfreshapp&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer"><i class="fa fa-android" aria-hidden="true"/> Get the app ↗</a>
+    </xpath>
+  </template>
+</odoo>

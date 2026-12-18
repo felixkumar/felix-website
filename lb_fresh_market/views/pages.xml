@@ -1,0 +1,135 @@
+<odoo>
+  <template id="market" name="LB Fresh Basket supermarket">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <div class="oe_structure" id="lb_market_top">
+          <section class="lb-hero">
+            <img src="/lb_fresh_market/static/src/harvest.webp" alt="" fetchpriority="high"/>
+            <div>
+              <small>LB MART  /  DENKANIKOTTAI</small>
+              <h1>Fresh from<br/>the <em>market.</em>
+              </h1>
+              <p>Fruit, vegetables and everyday groceries delivered to your door.</p>
+              <a href="/shop" class="lb-action">Start shopping <span>↗</span>
+              </a>
+            </div>
+          </section>
+        </div>
+        <div class="lb-title">
+          <h2>Shop by category</h2>
+          <a href="/fresh/departments">See all →</a>
+          <button type="button" data-slide="-1" aria-label="Previous categories">←</button>
+          <button type="button" data-slide="1" aria-label="More categories">→</button>
+        </div>
+        <div class="lb-grid lb-rail" id="lb-rail">
+          <t t-foreach="categories" t-as="cat">
+            <a t-att-href="'/shop/category/%s' % cat.id">
+              <t t-call="lb_fresh_market.art"/>
+              <span t-out="cat.name"/>
+            </a>
+          </t>
+          <t t-if="not categories">
+            <a t-foreach="['Vegetables','Fruits','Rice','Milk','Biscuits','Soap']" t-as="term" t-att-href="'/shop?search=' + term">
+              <i class="fa fa-search"/>
+              <span t-out="term"/>
+            </a>
+          </t>
+        </div>
+        <t t-if="not morning_category">
+          <t t-set="morning_category" t-value="request.env.ref('lb_healthy_morning.morning', raise_if_not_found=False)"/>
+          <t t-if="morning_category and (not morning_category.website_id or morning_category.website_id == website)">
+            <t t-set="meals" t-value="request.env['product.template'].search(website.sale_product_domain() + [('is_published','=',True), ('public_categ_ids','in',[morning_category.id])], order='website_sequence,id', limit=4)"/>
+            <section t-if="meals" id="lb-breakfast" class="lb-am">
+              <div class="lb-am-top">
+                <div>
+                  <small>LB MART  /  BREAKFAST</small>
+                  <h2>Healthy <em>Morning</em>
+                  </h2>
+                  <p>Breakfast for gym days, early walks and busy mornings.</p>
+                </div>
+                <a class="lb-am-all" t-att-href="'/shop/category/%s' % morning_category.id">View full menu →</a>
+              </div>
+              <div class="lb-am-grid">
+                <article t-foreach="meals" t-as="meal">
+                  <t t-set="price_info" t-value="meal._get_combination_info()"/>
+                  <a t-att-href="meal.website_url" class="lb-am-photo">
+                    <img t-att-src="'/web/image/product.template/%s/image_1024' % meal.id" loading="lazy" t-att-alt="meal.name"/>
+                  </a>
+                  <div class="lb-am-body">
+                    <h3 t-out="meal.name"/>
+                    <p t-if="meal.lb_pack" t-out="meal.lb_pack"/>
+                    <div class="lb-am-buy">
+                      <strong t-if="price_info.get('is_combination_possible') and not price_info.get('prevent_zero_price_sale')" t-out="price_info['price']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+                      <a t-att-href="meal.website_url" t-att-aria-label="'Order now: %s' % meal.name">Order Now ↗</a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+            <section t-else="" class="lb-am">
+              <h2>Healthy Morning</h2>
+              <p>Our breakfast menu is being updated. Please check back soon.</p>
+            </section>
+          </t>
+        </t>
+        <div class="lb-title">
+          <h2>Everyday essentials</h2>
+          <a href="/shop">Shop all →</a>
+        </div>
+        <t t-if="items" t-call="lb_fresh_market.shelf"/>
+        <p t-else="">Our online shelves are being updated. <a href="/contactus">Contact the store</a>
+        </p>
+        <div class="oe_structure" id="lb_market_promos">
+          <section class="lb-tea">
+            <small>THE TEA SHELF</small>
+            <h2>Take a chai break.</h2>
+            <a href="/shop?search=tea">Shop tea →</a>
+            <a href="/shop?search=biscuits">Shop biscuits →</a>
+          </section>
+        </div>
+        <t t-call="lb_fresh_market.support"/>
+      </div>
+    </t>
+  </template>
+  <template id="departments" name="Browse departments">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <h1>Departments</h1>
+        <input class="lb-filter" type="search" placeholder="Find a department" aria-label="Find a department"/>
+        <div class="lb-grid" id="lb-directory">
+          <a t-foreach="departments" t-as="cat" t-att-href="'/shop/category/%s' % cat.id">
+            <t t-call="lb_fresh_market.art"/>
+            <span t-out="cat.display_name"/>
+          </a>
+        </div>
+        <p id="lb-empty" t-att-hidden="'hidden' if departments else None" role="status">No matching departments. <a href="/shop">Browse all groceries</a>
+        </p>
+        <t t-call="lb_fresh_market.support"/>
+      </div>
+    </t>
+  </template>
+  <template id="picks" name="Staff picks">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <h1>Staff picks</h1>
+        <t t-if="items" t-call="lb_fresh_market.shelf"/>
+        <p t-else="">New selections are coming soon. <a href="/shop">Browse groceries →</a>
+        </p>
+        <nav class="lb-links" aria-label="Page navigation">
+          <a t-if="page_no &gt; 1" t-att-href="'/fresh/picks/page/%s' % (page_no-1)">← Previous</a>
+          <a t-if="has_next" t-att-href="'/fresh/picks/page/%s' % (page_no+1)">Next →</a>
+        </nav>
+        <t t-call="lb_fresh_market.support"/>
+      </div>
+    </t>
+  </template>
+</odoo>

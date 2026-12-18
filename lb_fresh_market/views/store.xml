@@ -1,0 +1,134 @@
+<odoo>
+  <template id="art" name="Department photo">
+    <t t-set="art" t-value="website._lb_art(cat.name)"/>
+    <img t-if="'image_128' in cat and cat.image_128" t-att-src="'/web/image/product.public.category/%s/image_128' % cat.id" alt="" loading="lazy"/>
+    <i t-elif="art >= 0" t-attf-class="lb-art art#{art}" aria-hidden="true"/>
+    <b t-else="" class="lb-initial" aria-hidden="true" t-out="cat.name[:1]"/>
+  </template>
+  <template id="navigation" name="Fresh Basket navigation">
+
+    <div class="lb-tools">
+
+    <!-- Brand -->
+    <a href="/market" class="lb-brand">
+        <img t-att-src="'/web/image/website/%s/logo' % website.id"
+             alt="LB Fresh Basket"/>
+        <div class="lb-brand-text">
+            <strong>LB Fresh Basket</strong>
+            <small>Daily Essentials &amp; Groceries</small>
+        </div>
+    </a>
+
+    <!-- Delivery Location -->
+    <a href="/my/account" class="lb-location">
+        <i class="fa fa-map-marker"/>
+        <div>
+            <small>Deliver to</small>
+            <strong>
+                Denkanikottai
+                <i class="fa fa-angle-down"/>
+            </strong>
+        </div>
+    </a>
+
+    <!-- Search -->
+    <form role="search"
+          action="/shop"
+          method="get"
+          class="lb-search-form">
+
+        <i class="fa fa-search lb-search-icon"/>
+
+        <input type="search"
+               name="search"
+               aria-label="Search groceries"
+               placeholder="Search for groceries, fruits, milk, snacks..."/>
+
+        <button type="submit" aria-label="Search">
+            Search
+        </button>
+    </form>
+
+    <!-- Customer Account -->
+    <a class="lb-account" href="/my/home">
+        <i class="fa fa-user-o"/>
+        <div>
+            <small>Welcome</small>
+            <strong>Account</strong>
+        </div>
+    </a>
+
+    <!-- Wishlist automatically inserted by lb_market_wishlist -->
+
+    <!-- Basket -->
+    <a href="/shop/cart" class="lb-action">
+        <i class="fa fa-shopping-basket"/>
+        <span class="lb-basket-label">My Basket</span>
+
+        <span class="lb-count"
+              aria-live="polite"
+              t-out="request.session.get('website_sale_cart_quantity', 0)"/>
+    </a>
+
+</div>
+    <nav class="lb-links" aria-label="Grocery navigation">
+      <a href="/fresh/departments">☰ Departments</a><a href="/shop">Shop all</a>
+      <a href="/fresh/picks">Staff picks</a><a href="/my/orders">My orders</a><a href="/contactus">Help</a><span>⌖  Denkanikottai</span>
+    </nav>
+  </template>
+  <template id="shelf" name="Market product grid">
+    <t t-set="basket" t-value="request.website.sale_get_order()"/>
+    <t t-set="lines" t-value="{line.product_id.id: line for line in basket.website_order_line if not line.display_type and not line.linked_line_id} if basket else {}"/>
+    <div class="lb-shelf">
+      <article t-foreach="items" t-as="p" class="lb-card">
+        <t t-set="info" t-value="p._get_combination_info()"/>
+        <a t-att-href="p.website_url">
+          <img t-att-src="'/web/image/product.template/%s/image_512' % p.id" alt="" loading="lazy"/>
+          <small t-if="p.lb_badge" t-out="p.lb_badge"/>
+          <strong t-out="p.name"/>
+        </a>
+        <span t-if="p.lb_pack" class="lb-pack" t-out="p.lb_pack or ''"/>
+        <div class="lb-buy">
+          <t t-if="not info.get('prevent_zero_price_sale') and info.get('is_combination_possible')">
+            <b t-out="info['price']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+            <del t-if="info.get('has_discounted_price') and info.get('list_price',0) > info['price']" t-out="info['list_price']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+          </t>
+        </div>
+        <t t-set="line" t-value="lines.get(info.get('product_id'))"/>
+        <div t-if="not p.attribute_line_ids and info.get('product_id') and info.get('is_combination_possible') and not info.get('prevent_zero_price_sale') and not info.get('is_combo') and p.type != 'combo' and (line or info.get('allow_out_of_stock_order', True) or not info.get('is_storable') or info.get('free_qty', 0) > info.get('cart_qty', 0))" class="lb-basket-control" t-att-data-product="info['product_id']" t-att-data-line="line.id if line else 0" t-att-data-qty="line.product_uom_qty if line else 0">
+          <button type="button" class="lb-add" data-change="1" t-att-hidden="'hidden' if line else None">Add +</button>
+          <div class="lb-counter" t-att-hidden="None if line else 'hidden'">
+            <button type="button" data-change="-1" aria-label="Remove one from basket">−</button>
+            <output t-out="line.product_uom_qty if line else 0"/>
+            <button type="button" data-change="1" aria-label="Add one to basket">+</button>
+          </div>
+          <div class="lb-message" role="status" aria-live="polite"/>
+        </div>
+        <a t-else="" class="lb-add" t-att-href="p.website_url">View details →</a>
+      </article>
+    </div>
+  </template>
+  <template id="support" name="Shopping support">
+    <div class="lb-help">
+      <div><small>SHOPPING GUIDE</small><h2>How can we help?</h2><a href="/contactus">Ask the store ↗</a></div>
+      <div>
+        <details><summary>How do I change quantities?</summary>Tap Add, then use + or − to update your basket. To remove an item, reduce its quantity to zero.</details>
+        <details><summary>Where can I check delivery charges?</summary>Enter your address at checkout and review the charges before paying.</details>
+        <details><summary>How do I find an earlier order?</summary>Sign in and open <a href="/my/orders">My orders</a> to see your order history.</details>
+      </div>
+    </div>
+    <div class="lb-endpage" role="contentinfo">
+      <div class="lb-final-grid">
+        <div class="lb-sign">
+          <small>LB MART · DENKANIKOTTAI</small>
+          <strong>LB Fresh <em>Basket</em></strong>
+          <p>Your neighbourhood supermarket in Denkanikottai, Tamil Nadu.</p>
+          <a href="/shop">Shop groceries ↗</a>
+        </div>
+        <div><b>Explore</b><a href="/market">Home</a><a href="/fresh/departments">Departments</a><a href="/fresh/picks">Staff picks</a><a href="/shop">All groceries</a></div>
+        <div><b>Your account</b><a href="/my/home">My profile</a><a href="/my/orders">My orders</a><a href="/shop/cart">My basket</a><a href="/contactus">Contact us</a></div>
+      </div>
+      <div class="lb-baseline"><span>© LB Mart</span><a href="/privacy">Privacy policy</a><a href="#wrap">Back to top ↑</a></div>
+    </div>
+  </template>
+</odoo>

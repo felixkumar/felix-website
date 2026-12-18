@@ -1,0 +1,46 @@
+<odoo noupdate="1">
+  <record id="breakfast_0" model="product.template">
+    <field name="name">Oats Meal</field>
+    <field name="lb_pack">Banana, apple, seeds and peanut butter</field>
+    <field name="type">consu</field>
+    <field name="list_price">89</field>
+    <field name="is_published" eval="False"/>
+    <field name="purchase_ok" eval="False"/>
+    <field name="sale_ok" eval="True"/>
+    <field name="public_categ_ids" eval="[(4, ref('lb_healthy_morning.morning'))]"/>
+    <field name="image_1920" type="base64" file="lb_healthy_morning/static/src/oats.jpg"/>
+  </record>
+  <record id="breakfast_1" model="product.template">
+    <field name="name">Chia Seed Pudding</field>
+    <field name="lb_pack">Chia seeds, fruit, honey and pomegranate</field>
+    <field name="type">consu</field>
+    <field name="list_price">79</field>
+    <field name="is_published" eval="False"/>
+    <field name="purchase_ok" eval="False"/>
+    <field name="sale_ok" eval="True"/>
+    <field name="public_categ_ids" eval="[(4, ref('lb_healthy_morning.morning'))]"/>
+    <field name="image_1920" type="base64" file="lb_healthy_morning/static/src/1.jpg"/>
+  </record>
+  <record id="breakfast_2" model="product.template">
+    <field name="name">Peanut Butter Sandwich</field>
+    <field name="lb_pack">Brown bread, peanut butter and banana</field>
+    <field name="type">consu</field>
+    <field name="list_price">59</field>
+    <field name="is_published" eval="False"/>
+    <field name="purchase_ok" eval="False"/>
+    <field name="sale_ok" eval="True"/>
+    <field name="public_categ_ids" eval="[(4, ref('lb_healthy_morning.morning'))]"/>
+    <field name="image_1920" type="base64" file="lb_healthy_morning/static/src/2.jpg"/>
+  </record>
+  <record id="breakfast_3" model="product.template">
+    <field name="name">Brown Rice Cake</field>
+    <field name="lb_pack">Light and crunchy puffed brown rice</field>
+    <field name="type">consu</field>
+    <field name="list_price">69</field>
+    <field name="is_published" eval="False"/>
+    <field name="purchase_ok" eval="False"/>
+    <field name="sale_ok" eval="True"/>
+    <field name="public_categ_ids" eval="[(4, ref('lb_healthy_morning.morning'))]"/>
+    <field name="image_1920" type="base64" file="lb_healthy_morning/static/src/3.jpg"/>
+  </record>
+</odoo>

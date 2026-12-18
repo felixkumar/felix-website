@@ -1,0 +1,16 @@
+#wrap.lb-new .lb-saved-link{display:inline-flex;align-items:center;gap:7px;color:#123d2c;font-size:15px;white-space:nowrap}
+.lb-saved-number{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;border-radius:20px;background:#ffebef;color:#a21940;font-size:13px}
+#wrap.lb-new .lb-am-grid article,#wrap.lb-new .lb-card{position:relative}
+#wrap.lb-new .lb-heart{position:absolute;right:10px;top:10px;z-index:2;border:1px solid #dde5df;display:grid;place-items:center;border-radius:50%;width:40px;height:40px;background:white;box-shadow:0 2px 9px #102b1a14;color:#244938;cursor:pointer;padding:0}
+#wrap.lb-new .lb-am-grid .lb-heart{right:auto;left:9px;top:9px}
+#wrap.lb-new .lb-heart[aria-pressed=true],#wrap.lb-new .lb-heart:hover{background:#fff1f4;color:#c62650;border-color:#ffc6d1}
+.lb-heart[aria-pressed=true] svg{fill:currentColor}
+.lb-heart:focus-visible{outline:3px solid #397852;outline-offset:2px}
+.lb-heart:disabled{opacity:.6;cursor:progress}
+.lb-card:has(.lb-heart) small{max-width:calc(100% - 66px)}
+.lb-saved-notice:not([hidden]){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:1050;display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;background:#103c2d;color:white;border-radius:18px;padding:16px 22px;width:max-content;max-width:92vw;box-shadow:0 10px 28px #19271f30}
+.lb-market .lb-saved-notice a{color:#e3fa95}
+@media(min-width:941px){#wrap.lb-new .lb-tools:has(.lb-saved-link){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:clamp(14px,1.7vw,32px)}}
+@media(max-width:940px){#wrap.lb-new .lb-saved-link span{display:none}#wrap.lb-new .lb-tools:has(.lb-saved-link){display:flex;gap:8px;flex-wrap:wrap}#wrap.lb-new .lb-saved-link{margin-left:auto}}
+@media(max-width:520px){#wrap.lb-new .lb-heart{width:36px;height:36px;right:6px;top:6px}#wrap.lb-new .lb-tools .lb-brand{font-size:16px}#wrap.lb-new .lb-tools .lb-action i{display:none}#wrap.lb-new .lb-saved-link{gap:2px}#wrap.lb-new .lb-tools .lb-action{padding:9px;gap:4px}}
+@media(max-width:365px){#wrap.lb-new .lb-tools .lb-brand img{display:none}}

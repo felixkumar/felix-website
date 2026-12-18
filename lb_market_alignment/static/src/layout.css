@@ -1,0 +1,43 @@
+/* Scoped to the LB storefront. */
+@media(min-width:941px){
+ #wrap.lb-new .lb-tools{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:clamp(20px,2.3vw,44px)}
+ #wrap.lb-new .lb-tools form{max-width:none;width:100%}
+}
+#wrap.lb-new .lb-am{padding:clamp(16px,1.6vw,32px);margin:28px 0}
+#wrap.lb-new .lb-am-top{margin:0 0 18px}
+#wrap.lb-new .lb-am h2{font-size:clamp(30px,2.2vw,44px);margin:5px 0}
+#wrap.lb-new .lb-am-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#wrap.lb-new .lb-am-grid article{display:grid;grid-template-columns:clamp(150px,12vw,230px) minmax(0,1fr);align-items:center}
+#wrap.lb-new .lb-am-photo img{aspect-ratio:1;object-fit:contain;height:auto;width:100%;transform:none}
+#wrap.lb-new .lb-am-body{align-self:stretch;padding:clamp(14px,1.25vw,24px);justify-content:center}
+#wrap.lb-new .lb-am-body h3{min-height:0;margin:0 0 6px;font-size:clamp(17px,1.2vw,23px)}
+#wrap.lb-new .lb-am-buy{padding-top:12px;gap:8px}
+#wrap.lb-new .lb-am-buy a{padding:11px 15px}
+#wrap.lb-new .lb-shelf{grid-auto-rows:1fr;gap:16px}
+#wrap.lb-new .lb-card{padding:14px;min-width:0}
+#wrap.lb-new .lb-card img{height:clamp(120px,8.5vw,170px);margin-bottom:12px;object-fit:contain}
+#wrap.lb-new .lb-card strong{min-height:0;line-height:1.35;display:block;overflow:visible}
+#wrap.lb-new .lb-buy{margin-top:auto;padding:12px 0}
+#wrap.lb-new .lb-play{padding:18px;align-content:center}
+@media(max-width:1050px){
+ #wrap.lb-new .lb-am-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #wrap.lb-new .lb-am-grid article{grid-template-columns:32% minmax(0,1fr)}
+ #wrap.lb-new .lb-am-buy a{font-size:13px;padding:10px}
+ #wrap.lb-new .lb-shelf{grid-auto-rows:auto}
+}
+@media(max-width:850px){
+ #wrap.lb-new .lb-am-grid{grid-template-columns:1fr;gap:12px}
+ #wrap.lb-new .lb-am-grid article{grid-template-columns:clamp(104px,30vw,165px) minmax(0,1fr)}
+ #wrap.lb-new .lb-am{padding:12px}
+ #wrap.lb-new .lb-am-body{padding:12px}
+ #wrap.lb-new .lb-am-buy a{width:auto}
+ #wrap.lb-new .lb-tools{display:flex;flex-wrap:wrap}
+ #wrap.lb-new .lb-card{padding:10px}
+}
+@media(max-width:480px){
+ #wrap.lb-new .lb-am-grid article{grid-template-columns:30% minmax(0,1fr)}
+ #wrap.lb-new .lb-am-body h3{font-size:16px}
+ #wrap.lb-new .lb-am-buy{font-size:15px}
+ #wrap.lb-new .lb-am-buy a{padding:9px 7px;font-size:12px}
+ #wrap.lb-new .lb-shelf{gap:10px}
+}

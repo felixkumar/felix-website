@@ -1,0 +1,3 @@
+Install alongside lb_fresh_market V5 in the custom addons directory. Keep the existing theme. Restart Odoo, update the Apps List and install LB Fresh Basket - Android App Promotion. Refresh /market. Uninstall just lb_app_promo to remove the promotion.
+
+The homepage card follows the product list. With ten products on a six-column wide screen or four-column tablet grid, it fills two spaces. Other layouts use a full row. Phones show the direct link. The menu link is also on the department and picks pages. This module does not change shopping or payment logic. Check both links and the scan on a real phone before publishing. If the package changes, replace both URLs in views/promo.xml and the QR image together.

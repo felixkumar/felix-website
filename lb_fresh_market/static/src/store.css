@@ -1,0 +1,34 @@
+.lb-links{display:flex;gap:12px 26px;flex-wrap:wrap;padding:14px 0;margin:0 0 20px;border-block:1px solid #e0ebe5;font-size:14px}
+.lb-links a:hover,.lb-card a:hover{text-decoration:underline}
+.lb-market h1:not(.lb-hero h1){font-weight:800;letter-spacing:-.045em;color:#073f32;margin:30px 0}
+.lb-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:26px}
+.lb-card{position:relative;display:flex;flex-direction:column;border:1px solid #dfe9e3;border-radius:20px;padding:18px;background:#fff;overflow-wrap:anywhere}
+.lb-card:hover{box-shadow:0 6px 24px #0c533616}
+.lb-card img{width:100%;height:176px;object-fit:contain;display:block;margin:0 0 15px}
+.lb-card small{position:absolute;top:10px;left:10px;max-width:85%;background:#ffe397;color:#41360c;border-radius:14px;padding:4px 10px;font-weight:700}
+.lb-pack{font-size:14px;color:#596c62;margin:5px 0 15px}
+.lb-buy{margin-top:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:12px;font-size:20px}
+.lb-buy del{font-size:14px;color:#65736a}
+.lb-qty,.lb-quick{display:flex;gap:8px;flex-wrap:wrap}
+.lb-qty{border-radius:12px;border:1px solid #d2e4db;overflow:hidden;flex:1;gap:0;flex-wrap:nowrap}
+.lb-qty button,.lb-qty input{flex:1;min-width:0;width:36px;text-align:center;border:0;color:#09553f;background:#f3faf6;min-height:40px;font-size:18px;padding:0}
+.lb-qty input{appearance:textfield;background:white;font-size:15px}
+.lb-qty input::-webkit-inner-spin-button{appearance:none}
+.lb-qty button:hover{background:#d3f1db}
+.lb-market .lb-add{display:block;flex:1 0 auto;padding:11px 10px;font-size:14px;line-height:20px;font-weight:700;background:#09553f;color:white;border:0;border-radius:12px;text-align:center}
+.lb-card>a.lb-add{flex:0 0 auto}
+.lb-market .lb-add:hover{background:#043729}
+.lb-filter{width:100%;padding:15px 18px;border-radius:14px;margin-bottom:24px;border:1px solid #c3d9cd;background:#f8faf8}
+#lb-directory a[hidden]{display:none!important}
+.lb-market details{padding:18px 4px;border-bottom:1px solid #e4ece6}
+.lb-market summary{cursor:pointer;font-weight:700}
+.lb-market details[open] summary{margin-bottom:10px}
+.oe_website_sale #product_details h1{color:#123f32;font-weight:750;letter-spacing:-.035em}
+.oe_website_sale #product_details .product_price{color:#07563e}
+.oe_website_sale #cart_products .o_cart_product{padding-block:18px}
+.oe_website_sale #cart_products img{border-radius:12px}
+.oe_website_sale #cart_total,.oe_website_sale #order_summary{border-radius:16px;background:#f6faf7;padding:16px}
+.oe_website_sale .o_wsale_navigation_buttons .btn-primary{border-color:#07563e;background:#07563e;border-radius:24px}
+@media(max-width:1080px){.lb-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:780px){.lb-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lb-card{padding:10px;border-radius:15px}.lb-card img{height:120px}.lb-links{gap:12px 16px}.lb-quick{flex-direction:column}.lb-buy{font-size:16px}.lb-card strong{font-size:14px}.lb-qty input,.lb-qty button{width:25px}.lb-card small{font-size:11px}}
+@media(max-width:359px){.lb-shelf{grid-template-columns:1fr}.lb-tools .lb-action i{display:none}}

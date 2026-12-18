@@ -1,0 +1,19 @@
+<odoo>
+  <record id="product_market_tab" model="ir.ui.view">
+    <field name="name">product.template.lb.market</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_only_form_view"/>
+    <field name="arch" type="xml">
+      <xpath expr="//sheet/notebook" position="inside">
+        <page name="lb_market" string="Fresh Basket">
+          <group string="Supermarket display">
+            <field name="lb_featured"/>
+            <field name="lb_badge" placeholder="Local favourite"/>
+            <field name="lb_pack" placeholder="500 g pouch"/>
+          </group>
+          <p>Only published products appear. Pack descriptions are for display and do not change the sales unit or price.</p>
+        </page>
+      </xpath>
+    </field>
+  </record>
+</odoo>
