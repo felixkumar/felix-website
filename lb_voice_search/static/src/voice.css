@@ -1,0 +1,8 @@
+.lb-tools form[data-lb-voice]{display:flex;align-items:center;position:relative;overflow:visible}
+.lb-tools form[data-lb-voice] input[name=search]{flex:1 1 0%;min-width:0;width:auto}
+.lb-tools form[data-lb-voice] .lbv{display:inline-flex;align-items:center;flex:none;gap:3px;margin-inline:3px}
+.lb-tools form[data-lb-voice] .lbv select{width:66px;height:36px;padding:0 2px;border:0;background:transparent;color:#104b39;font:600 12px system-ui;cursor:pointer}
+.lb-tools form[data-lb-voice] .lbv button[type=button]{display:grid!important;place-items:center;position:static!important;transform:none!important;width:36px!important;height:36px!important;min-width:36px;padding:0!important;background:#daf3df!important;color:#074832!important;border:none;border-radius:50%;cursor:pointer}
+.lb-tools form[data-lb-voice] .lbv button[type=button][aria-pressed=true]{background:#ad3326!important;color:white!important}
+.lbv :focus-visible{outline:2px solid #167153;outline-offset:1px}
+.lb-tools .lbv-status:not(:empty){position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:1050;background:#093e31;color:white;padding:12px 16px;border-radius:14px;font:500 14px/1.5 system-ui;white-space:normal;box-shadow:0 8px 26px #062b2029}
