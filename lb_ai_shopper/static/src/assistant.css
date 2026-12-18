@@ -1,0 +1,38 @@
+#lb-buddy{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));right:22px;z-index:1041;color:#133c2e;font:14px/1.45 system-ui,sans-serif;--pine:#0c3e2f;--lime:#e3fa95}
+#lb-buddy [hidden]{display:none!important}
+#lb-buddy *{box-sizing:border-box}
+#lb-buddy button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;padding:0}
+#lb-buddy button:focus-visible,#lb-buddy a:focus-visible{outline:3px solid #e6932e;outline-offset:2px}
+#lb-buddy .lba-launch{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--pine);color:white;padding:13px 21px;border-radius:40px;font-size:16px;font-weight:700;border:2px solid #f5ffdd;box-shadow:0 6px 26px #12382945}
+#lb-buddy .lba-launch span{color:var(--lime);font-size:23px;line-height:1}
+#lb-buddy .lba-launch:hover{background:#155940}
+#lba-panel{display:flex;flex-direction:column;width:min(405px,calc(100vw - 32px));height:min(640px,80vh);height:min(640px,85dvh);overflow:hidden;background:#fff;border-radius:24px;box-shadow:0 16px 64px #081f1940;border:1px solid #d7e3db}
+.lba-head,.lba-links,.lba-form,#lb-buddy .lba-product{display:flex;align-items:center;gap:12px}
+.lba-head{background:var(--pine);color:white;padding:17px 19px}
+.lba-star{background:var(--lime);color:var(--pine);width:42px;height:42px;border-radius:15px;display:grid;place-items:center;font-size:26px}
+.lba-head strong{font-size:19px;letter-spacing:-.5px}
+.lba-head small,.lba-product small{display:block;font-size:12px;font-weight:400}
+#lb-buddy .lba-clear{margin-left:auto;color:var(--lime);font-size:13px}
+#lb-buddy .lba-close{font-size:28px;width:30px}
+.lba-feed{position:relative;flex:1;min-height:0;background:#f6f7ef;padding:18px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.lba-intro strong{font-size:21px;letter-spacing:-.7px}
+#lb-buddy p{margin:6px 0 12px}
+.lba-chips{display:flex;flex-wrap:wrap;gap:7px}
+#lb-buddy .lba-chips button{padding:8px 12px;border:1px solid #c6dac9;border-radius:30px;background:white;font-weight:600;font-size:13px}
+#lb-buddy .lba-chips button:hover{background:var(--lime)}
+.lba-user,.lba-answer{padding:12px 14px;margin-top:14px;background:white;border-radius:4px 18px 18px}
+.lba-user{margin-left:auto;width:fit-content;max-width:92%;background:#def394;border-radius:18px 4px 18px 18px}
+.lba-mode{color:#527265;font:700 10px system-ui;text-transform:uppercase;letter-spacing:1.2px}
+#lb-buddy .lba-product{padding:10px 0;border-top:1px solid #e3ece3;color:var(--pine);text-decoration:none;font-size:13px}
+#lb-buddy .lba-product:hover strong{text-decoration:underline}
+.lba-product img{width:46px;height:46px;object-fit:contain;border-radius:8px}
+.lba-product b{margin-left:auto;white-space:nowrap}
+.lba-bottom{padding:13px 16px;background:white}
+.lba-opt{display:flex;align-items:flex-start;gap:7px;font:12px/1.4 system-ui;margin-bottom:10px}
+.lba-form{border:1px solid #cadbd0;border-radius:16px;padding:5px}
+.lba-form:focus-within{border-color:#137447}
+#lb-buddy .lba-form input{min-width:0;width:100%;flex:1;font:16px system-ui;padding:0 9px;outline:none;border:0;background:transparent;color:var(--pine)}
+#lb-buddy .lba-form button{background:var(--pine);color:white;font-size:23px;border-radius:12px;width:40px;height:40px}
+.lba-bottom>small{display:block;font-size:11px;color:#586760;margin:8px 0}
+.lba-links{justify-content:space-between;font-size:13px}
+@media(max-width:540px){#lb-buddy{bottom:calc(12px + env(safe-area-inset-bottom));right:12px}#lba-panel{width:calc(100vw - 24px);height:89dvh}.lba-head{padding:11px 14px}.lba-feed{padding:13px}.lba-bottom{padding:10px 12px}}

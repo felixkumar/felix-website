@@ -1,0 +1,43 @@
+<odoo>
+  <template id="assistant" inherit_id="lb_fresh_market.navigation" name="LB grocery assistant">
+    <xpath expr="//div[hasclass('lb-tools')]" position="before">
+      <div id="lb-buddy">
+        <button type="button" class="lba-launch" aria-controls="lba-panel" aria-expanded="false" aria-label="Open shopping assistant">
+          <span aria-hidden="true">✦</span> Ask LB
+        </button>
+        <section id="lba-panel" role="dialog" aria-label="LB shopping assistant" hidden="hidden">
+          <div class="lba-head">
+            <span class="lba-star" aria-hidden="true">✦</span>
+            <div><strong>Ask LB</strong><small>Shopping assistant</small></div>
+            <button type="button" class="lba-clear">Clear</button>
+            <button type="button" class="lba-close" aria-label="Close assistant">×</button>
+          </div>
+          <div class="lba-feed" role="log" aria-live="polite" aria-relevant="additions">
+            <div class="lba-intro">
+              <strong>What’s on your list?</strong>
+              <p>Tell me what you need and your budget. I’ll look through LB Fresh Basket.</p>
+              <div class="lba-chips">
+                <button type="button">Breakfast under ₹200</button>
+                <button type="button">Tea and biscuits under ₹150</button>
+                <button type="button">Snacks under ₹100</button>
+                <button type="button">அரிசி மற்றும் பால்</button>
+              </div>
+            </div>
+          </div>
+          <div class="lba-bottom">
+            <label t-if="website._lb_ai_available()" class="lba-opt">
+              <input type="checkbox" t-att-data-token="request.csrf_token()"/>
+              <span>Use AI for this question. Sends your message to OpenAI. Leave out personal details.</span>
+            </label>
+            <form class="lba-form" autocomplete="off">
+              <input type="text" maxlength="180" minlength="2" required="required" aria-label="Ask about groceries" placeholder="Try milk under ₹80…"/>
+              <button type="submit" aria-label="Send question">↑</button>
+            </form>
+            <small>One unit per item. Confirm prices and availability on the product page.</small>
+            <div class="lba-links"><a href="/shop">Browse shop</a><a href="/shop/cart">My basket →</a></div>
+          </div>
+        </section>
+      </div>
+    </xpath>
+  </template>
+</odoo>
