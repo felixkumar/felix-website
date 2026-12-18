@@ -1,0 +1,28 @@
+<odoo>
+  <template id="motion_options" inherit_id="lb_fresh_market.navigation" name="Store animation preferences">
+    <xpath expr="//div[hasclass('lb-tools')]" position="before">
+      <span hidden="hidden" id="lb-motion-options" t-att-data-stop="website._lb_motion_disabled()"/>
+    </xpath>
+  </template>
+  <record id="config_motion" model="ir.ui.view">
+    <field name="name">res.config.settings.lb.market.animations</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="inside">
+        <app string="LB Animations" name="lb_market_animations" groups="base.group_system">
+          <block title="Storefront preferences" name="lb_effects">
+            <setting string="Disable all LB animations" help="Applies to all LB websites in this database."><field name="lb_stop_all"/></setting>
+            <setting string="Disable slideshow" help="Keep the original hero banner."><field name="lb_stop_slides"/></setting>
+            <setting string="Disable autoplay" help="Keep manual banner controls."><field name="lb_stop_autoplay"/></setting>
+            <setting string="Disable rotating search hints"><field name="lb_stop_search"/></setting>
+            <setting string="Disable basket animation"><field name="lb_stop_cart"/></setting>
+            <setting string="Disable wishlist animation"><field name="lb_stop_heart"/></setting>
+            <setting string="Disable extra category hover"><field name="lb_stop_hover"/></setting>
+            <setting string="Disable chai steam"><field name="lb_stop_steam"/></setting>
+          </block>
+        </app>
+      </xpath>
+    </field>
+  </record>
+</odoo>
