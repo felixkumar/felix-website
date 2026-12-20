@@ -9,6 +9,7 @@
     'depends': ['website_sale', 'sale_management', 'portal','stock'],
     'data': [
         'security/ir.model.access.csv',
+        'data/mail_template_data.xml',
         'views/product_review_views.xml',
         'views/website_templates.xml',
         'views/privacy_policy_templates.xml',

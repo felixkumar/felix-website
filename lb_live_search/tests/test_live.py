@@ -22,3 +22,15 @@ class LiveSearchTest(HttpCase):
         self.assertTrue(data['products'][0]['price'])
         for term in ('_', '%_', 'a', 'a' * 81):
             self.assertEqual(self.suggest(term), {'products': [], 'categories': []})
+
+    def test_bilingual(self):
+        self.url_open('/market')
+        model = self.env['product.template']
+        p = model.create({'name': 'XLB457 Ponni Rice 5kg', 'is_published': True,
+                          'lb_tamil_name':'பொன்னி அரிசி','lb_search_aliases':'puzhungal'})
+        model.create({'name':'XLB457 Hidden Rice', 'is_published':False})
+        for term in ('அரிசி', 'arisi', 'பொன்னி rice', '5கிலோ', 'puzhungal'):
+            self.assertEqual([p.name], [r['name'] for r in self.suggest('XLB457 ' + term)['products']])
+        self.assertIn(p.name, self.url_open('/shop?search=XLB457+arisi').text)
+        p.lb_search_aliases = 'parboiled'
+        self.assertFalse(self.suggest('XLB457 puzhungal')['products'])

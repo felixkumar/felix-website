@@ -1,0 +1,68 @@
+<odoo>
+  <template id="nav" inherit_id="lb_fresh_market.navigation">
+    <xpath expr="//nav[hasclass('lb-links')]/a[1]" position="after">
+      <a href="/market/list" class="lbph-link"><i class="fa fa-camera" aria-hidden="true"/> Shop a list</a>
+    </xpath>
+  </template>
+  <template id="page" name="Shop your grocery list">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <section class="lbph" id="lbph">
+          <div class="lbph-intro">
+            <small>LB FRESH BASKET  /  PHOTO SHOPPING</small>
+            <h1>From your list<br/><em>to your basket.</em></h1>
+            <p>Photograph a grocery list or type it below. Review every item before you add it.</p>
+            <span lang="ta">உங்கள் மளிகைப் பட்டியல்</span>
+          </div>
+          <div class="lbph-grid">
+            <div class="lbph-camera">
+              <h2>1. Choose a photo</h2>
+              <label class="lbph-upload">Choose photo or take a picture
+                <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose grocery list photo"/>
+                <img hidden="hidden" alt="Your selected grocery list"/>
+              </label>
+              <div class="lbph-tools">
+                <select aria-label="Printed list language"><option value="eng+tam">English + தமிழ்</option><option value="eng">English</option><option value="tam">தமிழ்</option></select>
+                <button type="button" id="lbph-read" disabled="disabled">Read printed list</button>
+              </div>
+              <p>Printed text is read on this device. Use a clear, well-lit photo up to 10 MB. Crop out personal details.</p>
+              <div t-if="can_ai" class="lbph-ai">
+                <label><input type="checkbox"/> Send this photo through LB Mart to OpenAI to read handwriting.</label>
+                <button type="button" id="lbph-ai" disabled="disabled">Read handwriting</button>
+              </div>
+              <p t-else="">For handwriting, use the optional signed-in AI feature if enabled, or type your list.</p>
+              <p role="status" id="lbph-status"></p>
+            </div>
+            <form action="/market/list#lbph-results" method="post" class="lbph-form">
+              <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+              <h2>2. Check your list</h2>
+              <p>Up to 12 items, one per line. Include pack sizes where needed.</p>
+              <textarea name="groceries" rows="8" maxlength="1600" required="required" aria-label="Grocery list" placeholder="Milk 500 ml&#10;அரிசி 1 kg&#10;Tea"><t t-out="text"/></textarea>
+              <div class="lbph-tools">
+                <button type="button" class="lbph-clear">Clear</button>
+                <button type="submit">Find products →</button>
+              </div>
+              <p>Only the reviewed text is submitted for matching. You choose the products and quantities.</p>
+            </form>
+          </div>
+        </section>
+        <div id="lbph-results">
+          <p t-if="error" role="alert" t-out="error"/>
+          <t t-if="rows">
+            <div class="lb-title"><h2>3. Choose your products</h2><a href="/shop/cart">View basket →</a></div>
+            <p>Check brands, pack sizes and prices. Add one pack at a time.</p>
+            <section t-foreach="rows" t-as="row">
+              <h3 t-out="row[0]"/>
+              <t t-if="row[1]" t-call="lb_fresh_market.shelf"><t t-set="items" t-value="row[1]"/><t t-set="lb_show_promo" t-value="False"/></t>
+              <p t-else="">No match. <a href="#lbph">Edit the name or pack size</a></p>
+            </section>
+          </t>
+        </div>
+        <t t-call="lb_fresh_market.support"/>
+      </div>
+    </t>
+  </template>
+</odoo>

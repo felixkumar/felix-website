@@ -1,0 +1,3 @@
+#lb-harvest-rain{position:fixed;inset:0;overflow:hidden;pointer-events:none!important;user-select:none;z-index:1031;contain:strict}
+#lb-harvest-rain i{display:block;position:absolute;top:0;pointer-events:none!important;background-repeat:no-repeat;background-size:300% 200%;opacity:0;will-change:transform,opacity}
+@media print,(prefers-reduced-motion:reduce){#lb-harvest-rain{display:none!important}}

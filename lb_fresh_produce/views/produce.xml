@@ -1,0 +1,101 @@
+<odoo>
+  <record id="product_form" model="ir.ui.view">
+    <field name="name">product.template.lb.produce</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="lb_fresh_market.product_market_tab"/>
+    <field name="arch" type="xml">
+      <xpath expr="//page[@name='lb_market']//field[@name='lb_pack']" position="after">
+        <field name="lb_produce_kind" placeholder="Automatic by online category"/>
+      </xpath>
+    </field>
+  </record>
+  <template id="market_produce" inherit_id="lb_fresh_market.market" priority="95">
+    <xpath expr="//div[@id='lb-rail']" position="after">
+      <t t-set="produce" t-value="website._lb_produce_selection()"/>
+      <t t-if="produce">
+        <t t-set="catalogue_kind" t-value="False"/>
+        <t t-set="produce_ids" t-value="[pair[0].id for pair in produce]"/>
+        <t t-set="items" t-value="website._lb_remaining_shelf(items, produce_ids)"/>
+        <t t-call="lb_fresh_produce.display"/>
+      </t>
+    </xpath>
+  </template>
+  <template id="display" name="Fruits and vegetables">
+    <section id="lb-produce" class="lbp" aria-label="Fruits and vegetables">
+      <div class="lbp-hero">
+        <img src="/lb_fresh_produce/static/src/garden.webp" loading="lazy" alt=""/>
+        <div><small>LB MART  /  DENKANIKOTTAI</small>
+          <h2>Fresh fruits<br/><em>&amp; vegetables</em></h2>
+          <span lang="ta">பழங்கள் மற்றும் காய்கறிகள்</span>
+        </div>
+      </div>
+      <div class="lbp-bar">
+        <div t-if="catalogue_kind" class="lbp-tabs">
+          <a href="/market/produce?kind=fruit" t-att-class="'selected' if catalogue_kind=='fruit' else ''">Fruits</a>
+          <a href="/market/produce?kind=veg" t-att-class="'selected' if catalogue_kind=='veg' else ''">Vegetables</a>
+        </div>
+        <t t-else="">
+        <div role="group" aria-label="Filter produce">
+          <button type="button" data-kind="all" aria-pressed="true">All picks</button>
+          <button type="button" data-kind="fruit" aria-pressed="false" t-if="any(pair[1]=='fruit' for pair in produce)">Fruits</button>
+          <button type="button" data-kind="veg" aria-pressed="false" t-if="any(pair[1]=='veg' for pair in produce)">Vegetables</button>
+        </div>
+        <div class="lbp-nav"><a class="lbp-more" t-att-href="'/market/produce?kind=%s' % produce[0][1]">Browse all →</a>
+          <button type="button" data-shift="-1" aria-label="Previous produce" aria-controls="lbp-products">←</button>
+          <button type="button" data-shift="1" aria-label="Next produce" aria-controls="lbp-products">→</button>
+        </div>
+        </t>
+        <a t-if="catalogue_kind" href="/market">← Home</a>
+      </div>
+    <t t-set="basket" t-value="request.website.sale_get_order()"/>
+    <t t-set="lines" t-value="{line.product_id.id: line for line in basket.website_order_line if not line.display_type and not line.linked_line_id} if basket else {}"/>
+      <div id="lbp-products" t-att-class="'lbp-grid' if catalogue_kind else 'lbp-grid lbp-track'" tabindex="0" role="region" aria-label="Produce products">
+        <article t-foreach="produce" t-as="pair" t-att-data-group="pair[1]">
+          <t t-set="p" t-value="pair[0]"/>
+        <t t-set="info" t-value="p._get_combination_info()"/>
+        <a t-att-href="p.website_url">
+          <img t-att-src="'/web/image/product.template/%s/image_256' % p.id" alt="" loading="lazy"/>
+          <small t-if="p.lb_badge" t-out="p.lb_badge"/>
+          <strong t-out="p.name"/>
+        </a>
+        <span t-if="p.lb_pack" class="lb-pack" t-out="p.lb_pack or ''"/>
+        <div class="lb-buy">
+          <t t-if="not info.get('prevent_zero_price_sale') and info.get('is_combination_possible')">
+            <b t-out="info['price']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+            <del t-if="info.get('has_discounted_price') and info.get('list_price',0) > info['price']" t-out="info['list_price']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+          </t>
+        </div>
+        <t t-set="line" t-value="lines.get(info.get('product_id'))"/>
+        <div t-if="not p.attribute_line_ids and info.get('product_id') and info.get('is_combination_possible') and not info.get('prevent_zero_price_sale') and not info.get('is_combo') and p.type != 'combo' and (line or info.get('allow_out_of_stock_order', True) or not info.get('is_storable') or info.get('free_qty', 0) > info.get('cart_qty', 0))" class="lb-basket-control" t-att-data-product="info['product_id']" t-att-data-line="line.id if line else 0" t-att-data-qty="line.product_uom_qty if line else 0">
+          <button type="button" class="lb-add" data-change="1" t-att-hidden="'hidden' if line else None">Add +</button>
+          <div class="lb-counter" t-att-hidden="None if line else 'hidden'">
+            <button type="button" data-change="-1" aria-label="Remove one from basket">−</button>
+            <output t-out="line.product_uom_qty if line else 0"/>
+            <button type="button" data-change="1" aria-label="Add one to basket">+</button>
+          </div>
+          <div class="lb-message" role="status" aria-live="polite"/>
+        </div>
+        <a t-else="" class="lb-add" t-att-href="p.website_url">View details →</a>
+      </article>
+      </div>
+    <input t-if="not catalogue_kind" class="lbp-scroll" type="range" min="0" max="100" value="0" hidden="hidden" aria-label="Scroll produce horizontally" aria-controls="lbp-products"/>
+    <p t-if="not produce" class="lbp-pages">No products available in this category.</p>
+      <nav t-if="catalogue_kind and produce" class="lbp-pages" aria-label="Produce pages">
+        <a t-if="page_no > 1" t-att-href="'/market/produce?kind=%s&amp;page=%s' % (catalogue_kind,page_no-1)">← Previous</a>
+        <span>Page <t t-out="page_no"/></span>
+        <a t-if="has_next" t-att-href="'/market/produce?kind=%s&amp;page=%s' % (catalogue_kind,page_no+1)">Next →</a>
+      </nav>
+    </section>
+  </template>
+  <template id="catalogue" name="Produce catalogue">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <t t-call="lb_fresh_produce.display"/>
+        <t t-call="lb_fresh_market.support"/>
+      </div>
+    </t>
+  </template>
+</odoo>

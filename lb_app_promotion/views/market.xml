@@ -1,0 +1,44 @@
+<odoo>
+  <template id="market_app" inherit_id="lb_fresh_market.market" priority="110">
+    <xpath expr="//t[@t-call='lb_fresh_market.navigation']" position="before">
+      <t t-set="promo" t-value="website._lb_app_campaign()"/>
+      <div class="lap-root" t-if="promo" t-att-data-days="promo.days" t-att-data-delay="promo.delay" t-att-data-package="promo.package">
+        <div class="lap-strip" t-if="promo.strip">
+          <span><i class="fa fa-android" aria-hidden="true"/> LB Fresh Basket is on Google Play</span>
+          <a href="/lb/app/go/strip" target="_blank" rel="noopener">Get the app ↗</a>
+          <button type="button" aria-label="Dismiss announcement">×</button>
+        </div>
+        <aside class="lap-sticky" hidden="hidden" t-if="promo.sticky">
+          <strong>LB Fresh Basket<small>Available on Google Play</small></strong>
+          <a href="/lb/app/go/sticky" target="_blank" rel="noopener">Install app ↗</a>
+          <button type="button" aria-label="Dismiss install bar">×</button>
+        </aside>
+        <dialog class="lap-popup" t-if="promo.popup" aria-labelledby="lap-title">
+          <button type="button" aria-label="Close app promotion">×</button>
+          <div class="lap-picture"></div>
+          <h2 id="lap-title">Take LB Mart with you</h2>
+          <p>Shop for groceries on your Android phone.</p>
+          <a href="/lb/app/go/popup" target="_blank" rel="noopener">Open Google Play ↗</a>
+          <button type="button">Maybe later</button>
+        </dialog>
+      </div>
+    </xpath>
+    <xpath expr="//t[@t-call='lb_fresh_market.shelf']" position="inside">
+      <t t-if="promo and promo.banner" t-set="lb_show_promo" t-value="False"/>
+    </xpath>
+    <xpath expr="//div[@id='lb-rail']/following-sibling::div[hasclass('lb-title')][1]" position="before">
+      <section t-if="promo and promo.banner" class="lap-banner" aria-label="Download LB Fresh Basket">
+        <div class="lap-copy">
+          <small>LB FRESH BASKET  /  ANDROID</small>
+          <h2>Your local shop.<br/><em>In your pocket.</em></h2>
+          <p>Order groceries from LB Mart on your Android phone.</p>
+          <a href="/lb/app/go/banner" target="_blank" rel="noopener">Get it on Google Play ↗</a>
+        </div>
+        <div class="lap-device" aria-hidden="true">
+          <div class="lap-phone"><b>LB Fresh Basket</b><span>Search groceries</span><div class="lap-picture"></div><strong>Fresh picks</strong><div class="lap-tiles"><i></i><i></i><i></i></div></div>
+        </div>
+        <figure><img t-att-src="image_data_uri(promo.qr)" width="150" height="150" alt="QR code for LB Fresh Basket on Google Play"/><figcaption>Scan with your Android phone</figcaption></figure>
+      </section>
+    </xpath>
+  </template>
+</odoo>

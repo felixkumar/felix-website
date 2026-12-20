@@ -1,0 +1,63 @@
+<odoo>
+  <record id="reel_product" model="ir.ui.view">
+    <field name="name">product.template.lb.reel</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="lb_fresh_market.product_market_tab"/>
+    <field name="arch" type="xml">
+      <xpath expr="//page[@name='lb_market']" position="inside">
+        <group string="Healthy Reels">
+          <field name="lb_reel_source"/>
+          <field name="lb_reel_url" invisible="lb_reel_source != 'custom'" placeholder="https://media.example.com/breakfast.mp4"/>
+          <field name="lb_reel_order"/>
+          <field name="lb_reel_live"/>
+        </group>
+        <p>Choose a sample or a public portrait MP4. Verify the ingredients before publishing. Videos appear on sites where this product is published.</p>
+      </xpath>
+    </field>
+  </record>
+  <record id="manage" model="ir.actions.act_window">
+    <field name="name">Healthy Reels · Select a product</field>
+    <field name="res_model">product.template</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('sale_ok','=',True)]</field>
+    <field name="context">{'default_sale_ok': True}</field>
+  </record>
+  <menuitem id="menu" name="Healthy Reels" action="manage" groups="base.group_system" sequence="95"/>
+  <template id="market_reels" inherit_id="lb_fresh_market.market" priority="90" name="Watch and shop breakfast">
+    <xpath expr="//div[@id='lb_market_promos']" position="before">
+      <t t-set="clips" t-value="website._lb_morning_reels()"/>
+      <section class="lbr" t-if="clips" aria-label="Healthy Reels">
+        <div class="lbr-head">
+          <div><small>LB FRESH BASKET · MORNING MENU</small>
+            <h2>Breakfast <em>in motion</em></h2>
+          </div>
+          <div class="lbr-arrows">
+            <button type="button" data-step="-1" aria-label="Previous video">←</button>
+            <button type="button" data-step="1" aria-label="Next video">→</button>
+          </div>
+        </div>
+        <div class="lbr-track">
+          <article t-foreach="clips" t-as="p">
+            <t t-set="info" t-value="p._get_combination_info()"/>
+            <div class="lbr-media">
+              <video playsinline="playsinline" muted="muted" loop="loop" preload="none"
+                     t-att-aria-label="p.name" t-att-data-src="p._lb_clip_src()"
+                     t-att-poster="'/web/image/product.template/%s/image_1024' % p.id"/>
+              <button type="button" class="lbr-play" aria-label="Play video">▶</button>
+              <button type="button" class="lbr-sound" aria-label="Unmute" t-if="p.lb_reel_source == 'custom'">Sound off</button>
+              <span class="lbr-msg" role="status"/>
+            </div>
+            <div class="lbr-body">
+              <h3 t-out="p.name"/>
+              <p t-out="p.lb_pack or ''"/>
+              <div class="lbr-buy">
+                <strong t-if="info.get('is_combination_possible') and not info.get('prevent_zero_price_sale') and info.get('price') is not None" t-out="info['price']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+                <a t-att-href="p.website_url" t-att-aria-label="'Order now: %s' % p.name">Order now ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </xpath>
+  </template>
+</odoo>

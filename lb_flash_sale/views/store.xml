@@ -1,0 +1,53 @@
+<odoo>
+  <template id="nav" inherit_id="lb_fresh_market.navigation" name="LB offers link">
+    <xpath expr="//nav[hasclass('lb-links')]/a[@href='/shop']" position="after">
+      <a href="/market/offers" class="lb-offers-link">Offers</a>
+    </xpath>
+  </template>
+  <template id="home_sale" inherit_id="lb_fresh_market.market" name="LB active promotion">
+    <xpath expr="//div[@id='lb_market_top']" position="after">
+      <t t-call="lb_flash_sale.deals">
+        <t t-set="blocks" t-value="website._lb_offers()"/>
+        <t t-set="compact" t-value="True"/>
+      </t>
+    </xpath>
+  </template>
+  <template id="deals" name="Offers grid">
+    <section t-foreach="blocks" t-as="deal" class="lb-deal" t-att-data-seconds="deal['seconds']">
+      <div class="lb-deal-head">
+        <div>
+          <small t-if="deal['flash']">⚡ FLASH SALE</small>
+          <small t-else="">SPECIAL OFFER</small>
+          <h2 t-out="deal['title']"/>
+        </div>
+        <div class="lb-clock" hidden="hidden"><span>Ends in</span><time role="timer" aria-live="off"/></div>
+        <a t-if="compact" href="/market/offers">All offers →</a>
+      </div>
+      <div class="lb-deal-grid">
+        <a t-foreach="deal['cards']" t-as="card" t-att-href="card['product'].website_url">
+          <img t-att-src="'/web/image/product.template/%s/image_512' % card['product'].id" alt="" loading="lazy"/>
+          <span class="lb-cut"><t t-out="deal['discount']"/>% OFF</span>
+          <strong t-out="card['product'].name"/>
+          <div class="lb-prices">
+            <b t-out="card['price']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+            <del t-if="card['original'] and card['original'] > card['price']" t-out="card['original']" t-options="{'widget':'monetary','display_currency':website.currency_id}"/>
+          </div>
+          <span class="lb-deal-go">View product ↗</span>
+        </a>
+      </div>
+      <p class="lb-ended" hidden="hidden">This offer has ended. <a href="/market/offers">Check current offers →</a></p>
+    </section>
+  </template>
+  <template id="offers" name="LB offers and flash sales">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/><t t-set="no_footer" t-value="True"/>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <h1>Offers and flash sales</h1>
+        <t t-call="lb_flash_sale.deals"><t t-set="compact" t-value="False"/></t>
+        <p t-if="not blocks">No offers available right now. <a href="/shop">Shop groceries →</a></p>
+        <t t-call="lb_fresh_market.support"/>
+      </div>
+    </t>
+  </template>
+</odoo>

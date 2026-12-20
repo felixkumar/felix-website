@@ -1,0 +1,7 @@
+<odoo>
+  <record id="company_rule" model="ir.rule">
+    <field name="name">LB offers in allowed companies</field>
+    <field name="model_id" ref="model_lb_flash_sale"/>
+    <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+  </record>
+</odoo>

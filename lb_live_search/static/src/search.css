@@ -20,3 +20,5 @@
 .lb-live-row .lb-live-img{width:42px;height:42px}
 .lb-live-price{font-size:13px}
 }
+.lb-live-name small{line-height:1.6;overflow-wrap:anywhere}
+.lb-live-name strong{line-height:1.5}

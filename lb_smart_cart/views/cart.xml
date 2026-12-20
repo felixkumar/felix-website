@@ -1,0 +1,39 @@
+<odoo>
+  <template id="drawer" inherit_id="lb_fresh_market.navigation" name="LB smart basket">
+    <xpath expr="//div[hasclass('lb-tools')]" position="after">
+      <dialog id="lbsc" aria-labelledby="lbsc-title" t-att-data-manual="'1' if website.lb_cart_manual else '0'">
+        <div class="lbsc-frame">
+          <div class="lbsc-head"><div><small>LB FRESH BASKET</small><h2 id="lbsc-title">Your basket</h2></div><button type="button" data-close="" aria-label="Close basket" autofocus="autofocus">×</button></div>
+          <div class="lbsc-main">
+            <div class="lbsc-goal" hidden="hidden"><strong></strong><progress value="0" max="100" aria-label="Estimated delivery progress"></progress><small></small></div>
+            <p role="status" class="lbsc-status"></p>
+            <div class="lbsc-items"></div>
+            <div class="lbsc-picks"></div>
+          </div>
+          <div class="lbsc-foot">
+            <div class="lbsc-totals"></div>
+            <div class="lbsc-actions"><a href="/shop/cart">Full basket</a><a class="lbsc-pay" href="/shop/checkout" hidden="hidden">Checkout →</a></div>
+            <button type="button" class="lbsc-back" data-close="">Continue shopping</button>
+          </div>
+        </div>
+      </dialog>
+    </xpath>
+  </template>
+  <record id="preferences" model="ir.ui.view">
+    <field name="name">res.config.settings.lb.smart.cart</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="inside">
+        <app name="lb_smart_cart" string="LB Smart Cart" groups="base.group_system">
+          <block title="Basket settings" name="lbsc_options">
+            <setting string="Storefront"><field name="website_id" options="{'no_create': True}"/></setting>
+            <setting string="Free delivery threshold in ₹" help="Zero disables the estimate. Match your actual delivery policy. This does not change shipping charges."><field name="lb_cart_goal"/></setting>
+            <setting string="Delivery restrictions"><field name="lb_cart_terms" placeholder="Example: Eligible addresses within 5 km only"/></setting>
+            <setting string="Open only when the basket is clicked" help="Disable automatic opening after adding a product."><field name="lb_cart_manual"/></setting>
+          </block>
+        </app>
+      </xpath>
+    </field>
+  </record>
+</odoo>

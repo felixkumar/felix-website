@@ -1,4 +1,5 @@
 from odoo import http
+from .lexicon import normalize
 from odoo.http import request
 from odoo.tools.misc import format_amount
 
@@ -30,16 +31,24 @@ class LiveSearch(http.Controller):
                 if callable(check) and not check():
                     return result
 
-        filters = [('name', 'ilike', term) for term in terms]
+        def filters(index):
+            domain = []
+            for term in terms:
+                normal = normalize(term)
+                if normal:
+                    domain.extend(['|', ('name', 'ilike', term), (index, 'ilike', normal)])
+                else:
+                    domain.append(('name', 'ilike', term))
+            return domain
         categories = request.env['product.public.category'].search(
-            [('website_id', 'in', [False, site.id])] + filters,
+            [('website_id', 'in', [False, site.id])] + filters("lb_category_index"),
             order='sequence, id', limit=3)
         result['categories'] = [
             {'name': c.name, 'url': '/shop/category/%d' % c.id}
             for c in categories
         ]
         products = request.env['product.template'].search(
-            site.sale_product_domain() + [('is_published', '=', True)] + filters,
+            site.sale_product_domain() + [('is_published', '=', True)] + filters("lb_search_index"),
             order='website_sequence, id', limit=6)
         for product in products:
             info = product._get_combination_info()
@@ -48,7 +57,7 @@ class LiveSearch(http.Controller):
                     and info.get('price') is not None):
                 price = format_amount(request.env, info['price'], site.currency_id)
             result['products'].append({
-                'name': product.name, 'pack': product.lb_pack or '',
+                'name': product.name, 'pack': ' · '.join(x for x in (product.lb_tamil_name, product.lb_pack) if x and x != product.name),
                 'url': product.website_url, 'price': price,
                 'options': bool(product.attribute_line_ids),
                 'image': '/web/image/product.template/%d/image_128' % product.id,

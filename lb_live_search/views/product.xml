@@ -1,0 +1,15 @@
+<odoo>
+  <record id="lb_bilingual_fields" model="ir.ui.view">
+    <field name="name">product.template.lb.bilingual.search</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="lb_fresh_market.product_market_tab"/>
+    <field name="arch" type="xml">
+      <xpath expr="//page[@name='lb_market']" position="inside">
+        <group string="Tamil and English website search">
+          <field name="lb_tamil_name" placeholder="பொன்னி அரிசி"/>
+          <field name="lb_search_aliases" placeholder="ponni arisi, boiled rice, புழுங்கல் அரிசி"/>
+        </group>
+      </xpath>
+    </field>
+  </record>
+</odoo>

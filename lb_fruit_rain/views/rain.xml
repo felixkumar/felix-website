@@ -1,0 +1,29 @@
+<odoo>
+  <template id="rain" inherit_id="lb_fresh_market.market" name="LB harvest welcome">
+    <xpath expr="//div[@id='wrap']" position="inside">
+      <t t-set="rain_cfg" t-value="website._lb_rain_config()"/>
+      <span t-if="rain_cfg" id="lb-harvest-options" hidden="hidden"
+        t-att-data-mix="rain_cfg['mix']" t-att-data-frequency="rain_cfg['frequency']"
+        t-att-data-duration="rain_cfg['duration']" t-att-data-count="rain_cfg['count']"
+        t-att-data-mobile="rain_cfg['mobile']" t-att-data-site="website.id"/>
+    </xpath>
+  </template>
+  <record id="rain_settings" model="ir.ui.view">
+    <field name="name">res.config.settings.lb.fruit.rain</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="inside">
+        <app string="LB Fruit Rain" name="lb_fruit_rain" groups="base.group_system">
+          <block title="Market welcome animation" name="lb_welcome">
+            <setting string="Produce selection" help="Applies to all LB market homepages in this database."><field name="lb_rain_mix"/></setting>
+            <setting string="Show animation"><field name="lb_rain_frequency"/></setting>
+            <setting string="Duration"><field name="lb_rain_duration"/></setting>
+            <setting string="Desktop pieces"><field name="lb_rain_count"/></setting>
+            <setting string="Mobile pieces" help="For screens up to 767 pixels wide."><field name="lb_rain_mobile"/></setting>
+          </block>
+        </app>
+      </xpath>
+    </field>
+  </record>
+</odoo>

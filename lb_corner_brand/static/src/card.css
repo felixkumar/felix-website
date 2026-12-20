@@ -1,0 +1,15 @@
+#lb-corner{position:fixed;bottom:22px;left:22px;z-index:1015;color:#fff;background:#0c392d;border:1px solid #ffffff40;border-radius:19px;box-shadow:0 8px 30px #082d242b;font:14px/1.3 system-ui,sans-serif;overflow:hidden}
+#lb-corner[hidden],#lb-corner [hidden],body:has(dialog[open],.modal.show,.lap-sticky:not([hidden]),.lbf-confirm:not([hidden])) #lb-corner{display:none!important}
+#lb-corner .lb-corner-row,#lb-corner button{display:flex;align-items:center}
+#lb-corner button{gap:11px;font:700 14px/1.4 system-ui;background:transparent;border:none;padding:12px;color:inherit;cursor:pointer;text-align:left}
+#lb-corner b{display:grid;place-items:center;background:#dbfa96;color:#12382b;width:38px;height:38px;border-radius:12px;font:900 18px system-ui;letter-spacing:-1px}
+#lb-corner small{display:block;color:#ddfa9d;font:600 13px/1.5 system-ui}
+#lb-corner button:last-child{padding:0;justify-content:center;min-width:40px;min-height:44px;font-size:20px;font-weight:400}
+#lb-corner button:hover{background:#ffffff12}
+#lb-corner button:focus-visible{outline:2px solid #ddfa9d;outline-offset:-4px}
+#lb-corner-panel{background:white;color:#11392f;text-align:center;padding:15px 8px}
+#lb-corner-panel img{display:block;width:156px;height:156px;margin:auto}
+#lb-corner-panel p{font-size:12px;margin:2px 0 12px}
+#lb-corner-panel a{color:#0b5b3d;font-weight:700}
+@media(max-width:1023px),(max-height:480px),print{#lb-corner{display:none!important}}
+@media(prefers-reduced-motion:no-preference){#lb-corner,#lb-corner-panel{animation:lb-corner-in .24s ease-out}@keyframes lb-corner-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}

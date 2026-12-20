@@ -1,0 +1,45 @@
+.lap-root,.lap-banner{font:15px/1.5 system-ui,sans-serif;color:#123c30}
+.lap-root [hidden]{display:none!important}
+.lap-root button{cursor:pointer;border:0;background:transparent;color:inherit;min-width:40px;min-height:40px;font-size:22px}
+#wrap .lap-strip{display:flex;align-items:center;justify-content:center;gap:18px;background:#103e32;color:white;font-size:14px;position:relative;padding:10px 44px;border-radius:0 0 13px 13px}
+#wrap .lap-strip a{color:#e0fa92;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.lap-strip button{position:absolute;right:3px}
+.lap-banner{border-radius:24px;background:radial-gradient(ellipse at 60% 120%,#54904e 0,transparent 53%),linear-gradient(115deg,#062f26,#15533c);display:grid;grid-template-columns:1.35fr 1fr .68fr;align-items:center;gap:3%;overflow:hidden;padding:0 5%;margin:32px 0;color:white;position:relative}
+.lap-copy{padding:38px 0}
+.lap-copy small{font-weight:750;font-size:11px;letter-spacing:.15em;color:#def597}
+#wrap .lap-copy h2{font:750 clamp(35px,3.5vw,69px)/1.04 system-ui;letter-spacing:-.055em;color:#fffdf3;margin:14px 0}
+#wrap .lap-copy em{font:italic 1.1em Georgia,serif;color:#e0f99e}
+.lap-copy p{max-width:345px;margin:0 0 22px;color:#def0df}
+#wrap .lap-copy a,#wrap .lap-popup a,#wrap .lap-sticky a{display:inline-flex;align-items:center;justify-content:center;font:700 14px system-ui;border-radius:48px;background:#dffa90;color:#0b392d;text-decoration:none;padding:14px 20px}
+#wrap .lap-copy a:hover,#wrap .lap-sticky a:hover{background:white}
+.lap-device{position:relative;align-self:stretch;min-height:295px}
+.lap-phone{position:absolute;top:11%;left:50%;width:clamp(205px,17vw,292px);box-sizing:border-box;background:#fffef6;border:8px solid #101c19;box-shadow:0 0 0 2px #9da99f,0 18px 48px #001f1b88;border-radius:35px;transform:translateX(-50%) rotate(-9deg);padding:35px 13px 45px;color:#113f2e;animation:lap-float 5s ease-in-out infinite}
+.lap-phone:before{content:"";position:absolute;top:10px;width:32%;left:34%;height:13px;border-radius:15px;background:#101c19}
+.lap-phone b,.lap-phone strong{font-size:16px;letter-spacing:-.04em}
+.lap-phone span{display:block;background:#e8efe6;border-radius:16px;padding:7px 13px;color:#4f6356;font-size:11px;margin:10px 0}
+.lap-picture{background:#ffeeb2 url('/lb_fresh_market/static/src/basket.webp') center/cover no-repeat}
+.lap-phone .lap-picture{aspect-ratio:1.5;border-radius:13px;margin-bottom:10px}
+.lap-tiles{display:flex;gap:6px;margin-top:10px}
+.lap-tiles i{flex:1;aspect-ratio:1;border-radius:10px;background:url('/lb_fresh_market/static/src/harvest.webp') 80% center/cover}
+.lap-tiles i:nth-child(2){background-image:url('/lb_fresh_market/static/src/chai.webp')}
+.lap-tiles i:last-child{background-position:100% bottom}
+@keyframes lap-float{50%{translate:0 -7px}}
+.lap-banner figure{text-align:center;margin:0;font-size:13px}
+.lap-banner figure img{width:min(100%,166px);height:auto;border-radius:12px}
+.lap-banner figcaption{color:#fff;margin-top:9px}
+.lap-sticky{display:flex;align-items:center;justify-content:space-between;gap:6px;position:fixed;z-index:1040;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;right:10px;margin:auto;max-width:520px;border-radius:20px;background:#103e32;box-shadow:0 6px 28px #002a2555;color:white;padding:12px 5px 12px 16px}
+.lap-sticky small{display:block;font-size:11px;font-weight:400}
+#wrap .lap-sticky a{padding:12px;font-size:13px;white-space:nowrap}
+body:has(.lap-sticky:not([hidden])){padding-bottom:95px}
+.lap-popup{border:none;border-radius:24px;color:#143b2d;text-align:center;max-width:min(390px,92vw);padding:0 0 15px;background:#fffdf6;box-shadow:0 12px 80px #0003}
+.lap-popup::backdrop{background:#001e19aa}
+.lap-popup .lap-picture{height:155px;background-position:center 56%}
+#wrap .lap-popup h2{font:bold 26px/1.2 system-ui;letter-spacing:-.04em;margin:25px 12px 12px;color:#0d392e}
+.lap-popup p{margin:0 26px 20px}
+.lap-popup button:first-child{position:absolute;top:10px;right:10px;background:white;border-radius:50%}
+.lap-popup button:last-child{display:block;margin:8px auto 0;font-size:14px}
+@media(max-width:850px){.lap-banner{grid-template-columns:1fr 160px}.lap-device{display:none}}
+@media(max-width:590px){.lap-banner{display:block;padding:0 7%}.lap-banner figure{display:none}#wrap .lap-strip{font-size:12px;text-align:left;padding:8px 40px 8px 10px;gap:9px}.lap-copy{padding:28px 0}.lap-sticky{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.lap-phone{animation:none}}
+@media(display-mode:standalone),(display-mode:fullscreen){.lap-root,.lap-banner,#wrap .lap-strip{display:none}}
+.lap-banner[hidden],.lap-root[hidden]{display:none!important}

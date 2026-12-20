@@ -53,7 +53,7 @@
                 if (image && link) add("IN THE SPOTLIGHT", "Special", "price", card.querySelector("strong").textContent.trim().slice(0, 60), "View product", link.href, image.src, "lb-motion-meal");
             }
             const play = $(".lb-play a, .lb-play-link");
-            if (play) add("LB FRESH BASKET / ANDROID", "Groceries in", "your pocket.", "Shop LB Mart on your phone with our Android app.", "Get on Google Play", play.href, "/lb_fresh_market/static/src/basket.webp", "lb-motion-meal");
+            if (play) add("LB FRESH BASKET / DENKANIKOTTAI", "Groceries in", "your pocket.", "Shop LB Mart on your phone with our Android app.", "Get on Google Play", play.href, "/lb_fresh_market/static/src/basket.webp", "lb-motion-meal");
             add("THE TEA SHELF", "Take a", "chai break.", "Pick your favourite tea for the afternoon.", "Shop tea", "/shop?search=tea", "/lb_fresh_market/static/src/chai.webp", "lb-motion-chai");
             let index = 0, paused = off.has("autoplay") || reduce.matches, hover = false, visible = true;
             const controls = make("div", "lb-motion-controls");

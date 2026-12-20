@@ -1,0 +1,4 @@
+# LB Fruit and Vegetable Rain | Odoo 18
+Requires lb_fresh_market. Place lb_fruit_rain in custom_addons, restart Odoo, update the Apps List and install LB Fruit and Vegetable Rain. Hard refresh /market. Settings > LB Fruit Rain controls all LB storefronts in this database. Defaults are mixed, every load, 2.5 seconds, 10 desktop and 6 mobile. Session mode uses sessionStorage per website per tab. When browser storage is blocked the effect can replay.
+
+Only the market template loads the effect. No changes to checkout, basket, prices or products. The animation skips reduced motion, data saver when detectable, hidden tabs and the website editor. It also respects Disable all LB animations. It stops on interaction or scrolling and skips late downloads. All images are local. The preview uses simulated products and a replay control that is absent from the installed module.

@@ -1,0 +1,4 @@
+tesseract.js 6.0.1 Apache-2.0 { type: 'git', url: 'https://github.com/naptha/tesseract.js.git' }
+tesseract.js-core 6.1.2 Apache-2.0 { type: 'git', url: 'https://github.com/naptha/tesseract.js-core.git' }
+@tesseract.js-data/eng 1.0.0 MIT { type: 'git', url: 'https://github.com/naptha/tessdata.git' }
+@tesseract.js-data/tam 1.0.0 MIT { type: 'git', url: 'https://github.com/naptha/tessdata.git' }

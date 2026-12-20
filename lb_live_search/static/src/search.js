@@ -5,6 +5,8 @@
         const form = input.form;
         if (!form || form.dataset.lbLive) return;
         form.dataset.lbLive = "1";
+        input.placeholder = "Search groceries · மளிகை தேடல்";
+        input.setAttribute("aria-label", "Search groceries · மளிகை தேடல்");
         const panel = document.createElement("div");
         panel.className = "lb-live-panel";
         panel.id = "lb-live-" + (++serial);
@@ -73,7 +75,7 @@
             const count = data.products.length + data.categories.length;
             if (!count) panel.append(node("div","lb-live-note", error ?
                 "Suggestions unavailable. Press Enter to search the shop." :
-                "No suggestions. Try a shorter name or search the shop."));
+                "Try another name · வேறு பெயரைத் தேடவும்"));
             for (const [key, title, kind] of [["categories","Departments","category"],["products","Products","product"]]) {
                 if (!data[key].length) continue;
                 panel.append(node("div","lb-live-title",title));
