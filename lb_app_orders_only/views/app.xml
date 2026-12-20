@@ -1,0 +1,47 @@
+<odoo>
+  <record id="preferences" model="ir.ui.view">
+    <field name="name">res.config.settings.lb.app.only</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//form" position="inside">
+        <app string="LB App Orders" name="lb_app_orders_only" groups="base.group_system">
+          <block title="Website ordering" name="lb_app_orders">
+            <setting string="Website"><field name="website_id" options="{'no_create': True}"/></setting>
+            <setting string="Order channel" help="Test the Android app first. If it uses website checkout, app-only mode will block it too.">
+              <field name="lb_order_mode"/>
+            </setting>
+          </block>
+        </app>
+      </xpath>
+    </field>
+  </record>
+  <template id="flag" inherit_id="website.layout" name="LB app order mode">
+    <xpath expr="//div[@id='wrapwrap']" position="inside">
+      <span t-if="website and website.lb_order_mode == 'app'" hidden="hidden" id="lbao-mode"/>
+    </xpath>
+  </template>
+  <template id="install_page" name="Order in the LB Fresh Basket app">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <section class="lbao-panel">
+          <div>
+            <small>LB FRESH BASKET · DENKANIKOTTAI</small>
+            <h1>Browse here.<br/><em>Order in the app.</em></h1>
+            <p>Choose your groceries on the LB Fresh Basket Android app to place an order.</p>
+            <p lang="ta">ஆர்டர் செய்ய LB Fresh Basket செயலியைப் பயன்படுத்தவும்.</p>
+            <a class="lbao-play" href="https://play.google.com/store/apps/details?id=com.lbfreshapp">Open Google Play ↗</a>
+            <a href="/market">Continue browsing</a>
+          </div>
+          <figure>
+            <img src="/lb_app_orders_only/static/src/play.png" alt="Google Play QR code for LB Fresh Basket"/>
+            <figcaption>Scan with your Android phone</figcaption>
+          </figure>
+        </section>
+      </div>
+    </t>
+  </template>
+</odoo>

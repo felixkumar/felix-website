@@ -1,0 +1,15 @@
+body:has(#lbao-mode) :is(.lb-basket-control,#lbsc,.css_quantity,.my_cart_quantity,[data-lbao][hidden],#add_to_cart,#buy_now){display:none!important}
+#wrap a.lbao-order{display:inline-flex;justify-content:center;align-items:center;padding:11px 14px;background:#113e30;color:#fff;border-radius:12px;font:650 14px system-ui;text-decoration:none}
+#wrap .lbao-panel{display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;padding:clamp(24px,5vw,80px);border-radius:24px;background:radial-gradient(ellipse at 90% 120%,#437843,transparent 65%),#0b392d;color:#fff;margin:24px auto}
+.lbao-panel>div{max-width:630px}
+.lbao-panel small{letter-spacing:.12em;color:#dafa99;font:700 12px system-ui}
+#wrap .lbao-panel h1{font:750 clamp(34px,5vw,72px)/1.05 system-ui;letter-spacing:-.055em;color:white;margin:20px 0}
+.lbao-panel h1 em{color:#dcfa90;font:italic 1.06em Georgia,serif}
+.lbao-panel p{font:16px/1.6 system-ui;margin:8px 0}
+#wrap .lbao-panel a{display:inline-block;color:white;font:650 15px system-ui;margin:16px 14px 0 0}
+#wrap .lbao-panel a.lbao-play{padding:15px 20px;background:#dafa99;color:#103e30;text-decoration:none;border-radius:40px}
+.lbao-panel figure{text-align:center;margin:0 auto;font:14px system-ui}
+.lbao-panel img{width:190px;border-radius:15px;display:block;margin:0 auto 12px}
+@media(max-width:640px){.lbao-panel figure{display:none}}
+#wrap .lbao-note{text-align:center;background:#edf7da;color:#143c30;border-radius:12px;padding:12px 14px;font:600 14px/1.5 system-ui;margin:8px 0 16px}
+#wrap .lbao-note a{color:#104b35;text-decoration:underline;white-space:nowrap}
