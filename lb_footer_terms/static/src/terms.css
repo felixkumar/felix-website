@@ -1,0 +1,27 @@
+#wrap.lb-new .lb-endpage .lb-baseline{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px}
+#wrap.lb-new .lb-baseline a[href="/market/terms"]{margin:0;color:inherit}
+#wrap.lb-new .lb-baseline a[href="/market/terms"]:hover{text-decoration:underline}
+#wrap #lb-policy{width:100%;max-width:1400px;margin:26px auto 46px;color:#223d34;overflow-wrap:anywhere}
+#wrap #lb-policy .lt-head{background:radial-gradient(ellipse at right bottom,#326442,transparent 65%),#093c30;border-radius:20px;padding:clamp(24px,4vw,58px)}
+#wrap #lb-policy .lt-head a{color:#dcff9a;font-size:16px}
+#wrap #lb-policy h1{font:750 clamp(30px,4vw,54px)/1.15 system-ui;color:white;margin:20px 0 0;letter-spacing:-.04em}
+#wrap #lb-policy .lt-layout{display:grid;grid-template-columns:26% minmax(0,1fr);gap:5%;margin-top:32px;align-items:start}
+#wrap #lb-policy aside{position:sticky;top:110px;background:#f4f7ed;border-radius:16px;padding:20px}
+#wrap #lb-policy summary{cursor:pointer;font:700 18px/1.5 system-ui}
+#wrap #lb-policy nav{display:block;max-height:55vh;overflow:auto;margin-top:12px}
+#wrap #lb-policy a{color:#10513e;font-weight:650}
+#wrap #lb-policy a:hover{text-decoration:underline}
+#wrap #lb-policy nav a{display:block;padding:9px 4px;font:550 15px/1.45 system-ui;white-space:normal}
+#wrap #lb-policy .lt-single{margin:32px auto;max-width:1000px}
+#wrap #lb-policy p{font:400 17px/1.75 system-ui;color:#30473e;margin:0 0 12px}
+#wrap #lb-policy section{scroll-margin-top:120px;padding:24px 0;border-bottom:1px solid #dae5de}
+#wrap #lb-policy section:target h2{border-left:4px solid #7aad43;padding-left:12px}
+#wrap #lb-policy h2{font:700 24px/1.35 system-ui;color:#103d30;margin:0 0 14px;letter-spacing:-.025em}
+#wrap #lb-policy .lt-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:24px;gap:15px}
+@media(max-width:850px){
+#wrap #lb-policy .lt-layout{display:block;margin-top:16px}
+#wrap #lb-policy aside{position:static;margin-bottom:20px}
+#wrap #lb-policy nav{max-height:180px}
+#wrap #lb-policy p{font-size:16px}
+#wrap #lb-policy h2{font-size:21px}
+}

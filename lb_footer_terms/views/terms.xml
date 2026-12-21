@@ -1,0 +1,43 @@
+<odoo>
+  <template id="footer" inherit_id="lb_fresh_market.support" name="LB footer terms link">
+    <xpath expr="//div[hasclass('lb-baseline')]/a[@href='/privacy']" position="after">
+      <a href="/market/terms">Terms &amp; Conditions</a>
+    </xpath>
+  </template>
+  <template id="page" name="Terms and Conditions">
+    <t t-call="website.layout">
+      <t t-set="no_header" t-value="True"/>
+      <t t-set="no_footer" t-value="True"/>
+      <t t-set="additional_title">Terms &amp; Conditions</t>
+      <div id="wrap" class="lb-market lb-new">
+        <t t-call="lb_fresh_market.navigation"/>
+        <article class="lb-terms" id="lb-policy">
+          <div class="lt-head">
+            <a href="/market">← LB Fresh Basket</a>
+            <h1>Terms &amp; Conditions</h1>
+          </div>
+          <div t-att-class="'lt-layout' if sections else 'lt-single'">
+            <aside t-if="sections">
+              <details open="open">
+                <summary>On this page</summary>
+                <nav aria-label="Terms sections">
+                  <a t-foreach="sections" t-as="part" t-att-href="'#' + part['anchor']" t-out="part['title']"/>
+                </nav>
+              </details>
+            </aside>
+            <div class="lt-copy">
+              <p t-if="not intro and not sections">Our terms are currently unavailable. Please contact LB Mart before placing an order.</p>
+              <p t-foreach="intro" t-as="line" t-out="line"/>
+              <section t-foreach="sections" t-as="part" t-att-id="part['anchor']">
+                <h2 t-out="part['title']"/>
+                <p t-foreach="part['body']" t-as="line" t-out="line"/>
+              </section>
+              <div class="lt-bottom"><a href="/contactus">Contact LB Mart →</a><a href="#lb-policy">Back to top ↑</a></div>
+            </div>
+          </div>
+        </article>
+        <t t-call="lb_fresh_market.support"/>
+      </div>
+    </t>
+  </template>
+</odoo>

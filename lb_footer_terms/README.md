@@ -1,0 +1,4 @@
+Requires LB Fresh Market. Install lb_footer_terms from Apps after updating the Apps List. Open /market/terms or click Terms & Conditions next to Privacy policy on pages using lb_fresh_market.support. Standard Odoo and independent custom footers are unchanged.
+
+Enable developer mode. Under Settings > Technical > Parameters > System Parameters edit lbmart_delivery.terms_and_conditions. Enter public text with line breaks. Save and reload the page. This parameter is database-wide and visible publicly through this page. HTML is converted to plain text. The module does not create or overwrite settings. If blank, a message and Contact LB Mart link appear. No credentials or public configuration API are needed.
+Upgrade the existing module after replacing its directory and restarting Odoo. For best results put each heading on a separate line, e.g. 1. Delivery or **1. Delivery** or ## Delivery. Check the rendered page against your source before publishing.
