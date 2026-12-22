@@ -657,6 +657,25 @@ class DeliveryPartnerAPI(http.Controller):
             tz = self._get_tz(user, employee)
             now_utc_naive = fields.Datetime.now()  # Odoo 16 Datetime.now() is naive UTC
 
+            # Live check-in / check-out status (works even for overnight open shifts)
+            active_attendance = request.env['hr.attendance'].sudo().search(
+                [
+                    ('employee_id', '=', employee.id),
+                    ('check_out', '=', False),
+                ],
+                order='check_in desc',
+                limit=1,
+            )
+            is_checked_in = bool(active_attendance)
+            current_status = 'checked_in' if is_checked_in else 'checked_out'
+            active_check_in_local = (
+                pytz.UTC.localize(active_attendance.check_in)
+                .astimezone(tz)
+                .strftime('%Y-%m-%d %H:%M:%S')
+                if active_attendance and active_attendance.check_in
+                else None
+            )
+
             if target_date:
                 base_date = self._parse_date(target_date, 'target_date')
             else:
@@ -792,6 +811,12 @@ class DeliveryPartnerAPI(http.Controller):
                     'employee_id': employee.id,
                     'employee_name': employee.name,
                     'timezone': tz.zone,
+                    'is_checked_in': is_checked_in,
+                    'attendance_state': current_status,
+                    'active_attendance_id': (
+                        active_attendance.id if active_attendance else None
+                    ),
+                    'active_check_in_local': active_check_in_local,
                     'target_date_evaluated': str(base_date),
                     'today': {
                         'total_hours': today_hrs,
