@@ -1,5 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
+import secrets
 
 
 class DeliveryCashHandover(models.Model):
@@ -43,6 +44,8 @@ class DeliveryCashHandover(models.Model):
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code('delivery.cash.handover') or _('New')
+            if not vals.get('cash_handover_otp'):
+                vals['cash_handover_otp'] = f"{secrets.randbelow(1000000):06d}"
         return super().create(vals_list)
 
     def action_load_todays_cod(self):
