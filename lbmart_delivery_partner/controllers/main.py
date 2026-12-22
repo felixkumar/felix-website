@@ -16,6 +16,14 @@ from odoo.http import request
 from odoo.exceptions import UserError
 import socket
 from odoo.exceptions import AccessError, UserError, ValidationError
+import calendar
+import logging
+from datetime import datetime, timedelta
+import pytz
+
+from odoo import fields, http
+from odoo.exceptions import AccessError
+from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
@@ -545,328 +553,253 @@ class DeliveryPartnerAPI(http.Controller):
             # Returns the exact Python error string to Postman for quick debugging
             return {'status': 'error', 'message': str(e)}
 
+    @staticmethod
+    def _get_tz(user, employee):
+        tz_name = (
+                user.tz
+                or (employee.resource_calendar_id.tz if employee.resource_calendar_id else False)
+                or user.company_id.partner_id.tz
+                or 'UTC'
+        )
+        try:
+            return pytz.timezone(tz_name)
+        except pytz.UnknownTimeZoneError:
+            return pytz.UTC
+
+    @staticmethod
+    def _local_range_to_utc_strings(start_date, end_date, tz):
+        """Convert inclusive local [start_date, end_date] to naive UTC strings [start_utc, next_day_start_utc)."""
+        start_local = tz.localize(datetime.combine(start_date, datetime.min.time()))
+        end_exclusive_local = tz.localize(
+            datetime.combine(end_date + timedelta(days=1), datetime.min.time())
+        )
+        start_utc = start_local.astimezone(pytz.UTC).replace(tzinfo=None)
+        end_utc = end_exclusive_local.astimezone(pytz.UTC).replace(tzinfo=None)
+        return (
+            fields.Datetime.to_string(start_utc),
+            fields.Datetime.to_string(end_utc),
+        )
+
+    @staticmethod
+    def _parse_date(value, field_name):
+        try:
+            return datetime.strptime(value, '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            raise ValueError(f'Invalid {field_name} format. Use YYYY-MM-DD.')
+
     @http.route(
         '/api/mobile/attendance_summary',
         type='json',
         auth='user',
         csrf=False,
-        methods=['POST']
+        methods=['POST'],
     )
     def get_attendance_summary(
             self,
             uid=None,
             target_date=None,
             date_from=None,
-            date_to=None
+            date_to=None,
     ):
         try:
+            current_user = request.env.user
 
-            # ---------------------------------------------------------
-            # 1. GET USER
-            # ---------------------------------------------------------
-            if uid:
+            if uid is not None:
                 try:
                     uid = int(uid)
                 except (ValueError, TypeError):
+                    return {'status': 'error', 'message': 'Invalid uid.'}
+
+                if uid != current_user.id and not current_user.has_group(
+                        'hr_attendance.group_hr_attendance_user'
+                ):
                     return {
                         'status': 'error',
-                        'message': 'Invalid uid.'
+                        'message': 'You are not allowed to view another user\'s attendance.',
                     }
 
                 user = request.env['res.users'].sudo().browse(uid)
-
                 if not user.exists():
-                    return {
-                        'status': 'error',
-                        'message': 'User not found.'
-                    }
-
-                employee = request.env['hr.employee'].sudo().search(
-                    [('user_id', '=', user.id)],
-                    limit=1
-                )
-
+                    return {'status': 'error', 'message': 'User not found.'}
             else:
-                # If uid is not passed, use currently logged-in user
-                user = request.env.user
+                user = current_user
 
-                employee = request.env['hr.employee'].sudo().search(
-                    [('user_id', '=', user.id)],
-                    limit=1
-                )
-
+            employee = request.env['hr.employee'].sudo().search(
+                [('user_id', '=', user.id)],
+                limit=1,
+            )
             if not employee:
                 return {
                     'status': 'error',
-                    'message': 'No employee associated with this user.'
+                    'message': 'No employee associated with this user.',
                 }
 
-            # ---------------------------------------------------------
-            # 2. CURRENT DATETIME
-            # ---------------------------------------------------------
-            now_dt = fields.Datetime.now()
+            tz = self._get_tz(user, employee)
+            now_utc_naive = fields.Datetime.now()  # Odoo 16 Datetime.now() is naive UTC
 
-            # ---------------------------------------------------------
-            # 3. TARGET DATE
-            # ---------------------------------------------------------
             if target_date:
-                try:
-                    base_date = datetime.strptime(
-                        target_date,
-                        '%Y-%m-%d'
-                    ).date()
-                except ValueError:
-                    return {
-                        'status': 'error',
-                        'message': 'Invalid target_date format. Use YYYY-MM-DD.'
-                    }
+                base_date = self._parse_date(target_date, 'target_date')
             else:
-                base_date = fields.Date.today()
+                base_date = pytz.UTC.localize(now_utc_naive).astimezone(tz).date()
 
-            # ---------------------------------------------------------
-            # 4. HELPER
-            # ---------------------------------------------------------
-            def compute_hours_for_domain(domain):
+            def compute_hours_for_range(start_date, end_date):
+                start_utc_str, end_utc_str = self._local_range_to_utc_strings(
+                    start_date, end_date, tz
+                )
+                start_utc_dt = fields.Datetime.from_string(start_utc_str)
+                end_utc_dt = fields.Datetime.from_string(end_utc_str)
 
+                # Fetch any attendance overlapping [start_utc_dt, end_utc_dt)
+                domain = [
+                    ('employee_id', '=', employee.id),
+                    ('check_in', '<', end_utc_str),
+                    '|',
+                    ('check_out', '=', False),
+                    ('check_out', '>', start_utc_str),
+                ]
                 attendances = request.env['hr.attendance'].sudo().search(
                     domain,
-                    order='check_in asc'
+                    order='check_in asc',
                 )
 
-                total_seconds = 0
+                total_seconds = 0.0
                 sessions = []
 
                 for att in attendances:
-
                     check_in = att.check_in
-                    check_out = att.check_out
-
                     if not check_in:
                         continue
 
-                    # Active attendance
-                    if not check_out:
-                        check_out = now_dt
+                    raw_check_out = att.check_out
+                    check_out = raw_check_out or now_utc_naive
 
-                    if check_out <= check_in:
+                    # Clamp session to the requested period so cross-day/week/month
+                    # shifts don't double-count across buckets.
+                    eff_start = max(check_in, start_utc_dt)
+                    eff_end = min(check_out, end_utc_dt)
+
+                    if eff_end <= eff_start:
                         continue
 
-                    duration = (
-                            check_out - check_in
-                    ).total_seconds()
-
+                    duration = (eff_end - eff_start).total_seconds()
                     total_seconds += duration
+
+                    in_local = pytz.UTC.localize(check_in).astimezone(tz)
+                    out_local = (
+                        pytz.UTC.localize(raw_check_out).astimezone(tz)
+                        if raw_check_out
+                        else None
+                    )
 
                     sessions.append({
                         'attendance_id': att.id,
-                        'check_in': fields.Datetime.to_string(
-                            att.check_in
-                        ),
-                        'check_out': (
-                            fields.Datetime.to_string(
-                                att.check_out
-                            )
-                            if att.check_out
+                        'check_in_utc': fields.Datetime.to_string(check_in),
+                        'check_out_utc': (
+                            fields.Datetime.to_string(raw_check_out)
+                            if raw_check_out
                             else 'Active'
                         ),
-                        'duration_hours': round(
-                            duration / 3600,
-                            2
-                        )
+                        'check_in_local': in_local.strftime('%Y-%m-%d %H:%M:%S'),
+                        'check_out_local': (
+                            out_local.strftime('%Y-%m-%d %H:%M:%S')
+                            if out_local
+                            else 'Active'
+                        ),
+                        'duration_hours': round(duration / 3600.0, 2),
                     })
 
-                total_hrs = round(
-                    total_seconds / 3600,
-                    2
-                )
-
-                hours = int(total_seconds // 3600)
-                minutes = int(
-                    (total_seconds % 3600) // 60
-                )
-                seconds = int(total_seconds % 60)
-
-                formatted_time = (
-                    f"{hours:02d}:"
-                    f"{minutes:02d}:"
-                    f"{seconds:02d}"
-                )
+                total_sec_int = int(total_seconds)
+                hours = total_sec_int // 3600
+                minutes = (total_sec_int % 3600) // 60
+                seconds = total_sec_int % 60
 
                 return (
-                    total_hrs,
-                    formatted_time,
-                    sessions
+                    round(total_seconds / 3600.0, 2),
+                    f'{hours:02d}:{minutes:02d}:{seconds:02d}',
+                    sessions,
                 )
 
-            # ---------------------------------------------------------
-            # 5. TODAY
-            # ---------------------------------------------------------
-            day_start = datetime.combine(
-                base_date,
-                datetime.min.time()
+            # Today (in user's timezone)
+            today_hrs, today_fmt, today_sessions = compute_hours_for_range(
+                base_date, base_date
             )
 
-            day_end = datetime.combine(
-                base_date,
-                datetime.max.time()
+            # Week (Mon - Sun in user's timezone)
+            start_of_week = base_date - timedelta(days=base_date.weekday())
+            end_of_week = start_of_week + timedelta(days=6)
+            week_hrs, week_fmt, _ = compute_hours_for_range(
+                start_of_week, end_of_week
             )
 
-            today_hrs, today_fmt, today_sessions = (
-                compute_hours_for_domain([
-                    ('employee_id', '=', employee.id),
-                    ('check_in', '>=',
-                     fields.Datetime.to_string(day_start)),
-                    ('check_in', '<=',
-                     fields.Datetime.to_string(day_end))
-                ])
-            )
-
-            # ---------------------------------------------------------
-            # 6. WEEK
-            # ---------------------------------------------------------
-            start_of_week = (
-                    base_date -
-                    timedelta(days=base_date.weekday())
-            )
-
-            end_of_week = (
-                    start_of_week +
-                    timedelta(days=6)
-            )
-
-            week_start_dt = datetime.combine(
-                start_of_week,
-                datetime.min.time()
-            )
-
-            week_end_dt = datetime.combine(
-                end_of_week,
-                datetime.max.time()
-            )
-
-            week_hrs, week_fmt, week_sessions = (
-                compute_hours_for_domain([
-                    ('employee_id', '=', employee.id),
-                    ('check_in', '>=',
-                     fields.Datetime.to_string(week_start_dt)),
-                    ('check_in', '<=',
-                     fields.Datetime.to_string(week_end_dt))
-                ])
-            )
-
-            # ---------------------------------------------------------
-            # 7. MONTH
-            # ---------------------------------------------------------
+            # Month (handles Feb, 30/31-day months, leap years accurately)
+            last_day = calendar.monthrange(base_date.year, base_date.month)[1]
             start_of_month = base_date.replace(day=1)
-
-            next_month = (
-                    start_of_month.replace(day=28)
-                    + timedelta(days=4)
+            end_of_month = base_date.replace(day=last_day)
+            month_hrs, month_fmt, _ = compute_hours_for_range(
+                start_of_month, end_of_month
             )
 
-            end_of_month = (
-                    next_month -
-                    timedelta(days=next_month.day)
-            )
-
-            month_start_dt = datetime.combine(
-                start_of_month,
-                datetime.min.time()
-            )
-
-            month_end_dt = datetime.combine(
-                end_of_month,
-                datetime.max.time()
-            )
-
-            month_hrs, month_fmt, month_sessions = (
-                compute_hours_for_domain([
-                    ('employee_id', '=', employee.id),
-                    ('check_in', '>=',
-                     fields.Datetime.to_string(month_start_dt)),
-                    ('check_in', '<=',
-                     fields.Datetime.to_string(month_end_dt))
-                ])
-            )
-
-            # ---------------------------------------------------------
-            # 8. CUSTOM RANGE
-            # ---------------------------------------------------------
-            custom_hrs = 0
-            custom_fmt = "00:00:00"
-            custom_sessions = []
-
-            if date_from and date_to:
-                custom_hrs, custom_fmt, custom_sessions = (
-                    compute_hours_for_domain([
-                        ('employee_id', '=', employee.id),
-                        ('check_in', '>=', date_from),
-                        ('check_in', '<=', date_to)
-                    ])
+            # Optional custom range
+            custom_data = None
+            if date_from or date_to:
+                if not (date_from and date_to):
+                    return {
+                        'status': 'error',
+                        'message': 'Both date_from and date_to are required.',
+                    }
+                from_date = self._parse_date(date_from, 'date_from')
+                to_date = self._parse_date(date_to, 'date_to')
+                if to_date < from_date:
+                    return {
+                        'status': 'error',
+                        'message': 'date_to cannot be earlier than date_from.',
+                    }
+                custom_hrs, custom_fmt, custom_sessions = compute_hours_for_range(
+                    from_date, to_date
                 )
+                custom_data = {
+                    'date_from': str(from_date),
+                    'date_to': str(to_date),
+                    'total_hours': custom_hrs,
+                    'formatted_time': custom_fmt,
+                    'sessions': custom_sessions,
+                }
 
-            # ---------------------------------------------------------
-            # 9. RESPONSE
-            # ---------------------------------------------------------
             return {
                 'status': 'success',
                 'data': {
-
                     'uid': user.id,
-
                     'employee_id': employee.id,
-
                     'employee_name': employee.name,
-
-                    'target_date_evaluated': str(
-                        base_date
-                    ),
-
+                    'timezone': tz.zone,
+                    'target_date_evaluated': str(base_date),
                     'today': {
                         'total_hours': today_hrs,
                         'formatted_time': today_fmt,
-                        'sessions': today_sessions
+                        'sessions': today_sessions,
                     },
-
                     'weekly': {
                         'start_date': str(start_of_week),
                         'end_date': str(end_of_week),
                         'total_hours': week_hrs,
-                        'formatted_time': week_fmt
+                        'formatted_time': week_fmt,
                     },
-
                     'monthly': {
-                        'month': base_date.strftime(
-                            '%B %Y'
-                        ),
+                        'month': base_date.strftime('%B %Y'),
                         'total_hours': month_hrs,
-                        'formatted_time': month_fmt
+                        'formatted_time': month_fmt,
                     },
-
-                    'custom_range': (
-                        {
-                            'date_from': date_from,
-                            'date_to': date_to,
-                            'total_hours': custom_hrs,
-                            'formatted_time': custom_fmt,
-                            'sessions': custom_sessions
-                        }
-                        if date_from and date_to
-                        else None
-                    )
-                }
+                    'custom_range': custom_data,
+                },
             }
 
-        except Exception as e:
-
-            _logger.exception(
-                "API Attendance Summary Error"
-            )
-
-            return {
-                'status': 'error',
-                'message': str(e)
-            }
+        except ValueError as ve:
+            return {'status': 'error', 'message': str(ve)}
+        except AccessError:
+            return {'status': 'error', 'message': 'Access denied.'}
+        except Exception:
+            _logger.exception('API Attendance Summary Error')
+            return {'status': 'error', 'message': 'Internal server error.'}
 
     # ==========================================
     # 2. DELIVERY MAN PROFILE MANAGEMENT
