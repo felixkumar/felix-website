@@ -24,6 +24,15 @@ import pytz
 from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
+import calendar
+import json
+import logging
+from datetime import datetime, timedelta
+import pytz
+
+from odoo import fields, http
+from odoo.exceptions import AccessError
+from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
@@ -604,6 +613,17 @@ class DeliveryPartnerAPI(http.Controller):
         try:
             current_user = request.env.user
 
+            _logger.info(
+                'attendance_summary request by caller_uid=%s params=%s',
+                current_user.id,
+                json.dumps({
+                    'uid': uid,
+                    'target_date': target_date,
+                    'date_from': date_from,
+                    'date_to': date_to,
+                }, default=str),
+            )
+
             if uid is not None:
                 try:
                     uid = int(uid)
@@ -615,7 +635,7 @@ class DeliveryPartnerAPI(http.Controller):
                 ):
                     return {
                         'status': 'error',
-                        'message': 'You are not allowed to view another user\'s attendance.',
+                        'message': "You are not allowed to view another user's attendance.",
                     }
 
                 user = request.env['res.users'].sudo().browse(uid)
@@ -765,7 +785,7 @@ class DeliveryPartnerAPI(http.Controller):
                     'sessions': custom_sessions,
                 }
 
-            return {
+            response_payload = {
                 'status': 'success',
                 'data': {
                     'uid': user.id,
@@ -792,6 +812,15 @@ class DeliveryPartnerAPI(http.Controller):
                     'custom_range': custom_data,
                 },
             }
+
+            _logger.info(
+                'attendance_summary response for uid=%s employee_id=%s: %s',
+                user.id,
+                employee.id,
+                json.dumps(response_payload, default=str),
+            )
+
+            return response_payload
 
         except ValueError as ve:
             return {'status': 'error', 'message': str(ve)}
