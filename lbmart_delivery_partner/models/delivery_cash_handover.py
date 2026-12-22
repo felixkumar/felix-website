@@ -22,7 +22,6 @@ class DeliveryCashHandover(models.Model):
 
     journal_id = fields.Many2one('account.journal', string='Destination Cash Journal', domain=[('type', '=', 'cash')],
                                  required=True)
-    cash_handover_otp = fields.Char(string='Cash Handover OTP', readonly=True)
 
     state = fields.Selection([
         ('draft', 'Draft'),
