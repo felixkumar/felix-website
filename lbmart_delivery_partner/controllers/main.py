@@ -20,7 +20,13 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 _logger = logging.getLogger(__name__)
 
 _logger = logging.getLogger(__name__)
-
+MAX_ACTIVE_DELIVERY_ORDERS = 5
+ACTIVE_DELIVERY_STATUSES = (
+    'accepted',
+    'arrived_store',
+    'picked_up',
+    'arrived_customer',
+)
 
 def sanitize_b64(b64_string):
     """Helper to decode base64 string to binary bytes for Odoo binary fields."""
@@ -1150,31 +1156,61 @@ class DeliveryPartnerAPI(http.Controller):
             _logger.error(f"WhatsApp Webhook Error: {str(e)}", exc_info=True)
             return {'status': 'error', 'message': str(e)}
 
+
+
     @http.route('/api/delivery/picking/accept', type='json', auth='none', methods=['POST'], csrf=False)
     def api_accept_picking(self, picking_id, driver_user_id):
         try:
             if not picking_id or not driver_user_id:
                 return {'status': 'error', 'message': 'Picking ID and Driver User ID are required.'}
 
-            picking = request.env['stock.picking'].sudo().browse(int(picking_id))
+            picking_id = int(picking_id)
+            driver_user_id = int(driver_user_id)
+
+            picking = request.env['stock.picking'].sudo().browse(picking_id)
             if not picking.exists():
                 return {'status': 'error', 'message': 'Delivery picking order not found.'}
 
-            if picking.delivery_app_status != 'unassigned':
-                return {
-                    'status': 'error',
-                    'message': 'This order has already been accepted by another driver or is no longer available.'
-                }
-
-            driver_user = request.env['res.users'].sudo().browse(int(driver_user_id))
+            driver_user = request.env['res.users'].sudo().browse(driver_user_id)
             if not driver_user.exists() or not driver_user.is_delivery_partner:
                 return {'status': 'error', 'message': 'Invalid delivery driver user account.'}
 
-            # Assign driver and update status immediately
-            picking.write({
-                'delivery_driver_id': driver_user.id,
-                'delivery_app_status': 'accepted'
-            })
+            # Serialize concurrent accepts for this driver and atomically claim the picking
+            cr = request.env.cr
+            cr.execute("SELECT id FROM res_users WHERE id = %s FOR UPDATE", (driver_user.id,))
+
+            active_count = request.env['stock.picking'].sudo().search_count([
+                ('delivery_driver_id', '=', driver_user.id),
+                ('delivery_app_status', 'in', list(ACTIVE_DELIVERY_STATUSES)),
+            ])
+            if active_count >= MAX_ACTIVE_DELIVERY_ORDERS:
+                return {
+                    'status': 'error',
+                    'code': 'MAX_ORDERS_REACHED',
+                    'active_orders_count': active_count,
+                    'max_orders': MAX_ACTIVE_DELIVERY_ORDERS,
+                    'message': f'You can only have up to {MAX_ACTIVE_DELIVERY_ORDERS} active delivery orders at a time.',
+                }
+
+            cr.execute(
+                """
+                UPDATE stock_picking
+                   SET delivery_driver_id = %s,
+                       delivery_app_status = 'accepted'
+                 WHERE id = %s
+                   AND delivery_app_status = 'unassigned'
+                RETURNING id
+                """,
+                (driver_user.id, picking.id),
+            )
+            claimed = cr.fetchone()
+            if not claimed:
+                return {
+                    'status': 'error',
+                    'message': 'This order has already been accepted by another driver or is no longer available.',
+                }
+
+            picking.invalidate_recordset(['delivery_driver_id', 'delivery_app_status'])
 
             # Trigger non-blocking async WhatsApp alert
             try:
@@ -1192,8 +1228,9 @@ class DeliveryPartnerAPI(http.Controller):
                 'picking_id': picking.id,
                 'order_reference': picking.name,
                 'assigned_status': picking.delivery_app_status,
+                'active_orders_count': active_count + 1,
                 'sale_order_id': sale_order_id,
-                'sale_order_name': sale_order_name
+                'sale_order_name': sale_order_name,
             }
 
         except Exception as e:
