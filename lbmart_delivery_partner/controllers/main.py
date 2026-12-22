@@ -1641,6 +1641,45 @@ class DeliveryPartnerAPI(http.Controller):
         except Exception as e:
             _logger.error(f"Get Driver Deliveries Error: {str(e)}", exc_info=True)
             return {'status': 'error', 'message': str(e)}
+            
+
+    @http.route(
+        '/api/delivery/cash-handover/verify-otp',
+        type='json',
+        auth='user',
+        methods=['POST'],
+        csrf=False,
+    )
+    def verify_cash_handover_otp(self, handover_id=None, otp=None, **kwargs):
+        if not handover_id or not otp:
+            return {
+                'verified': False,
+                'status': 'error',
+                'message': 'handover_id and otp are required.',
+            }
+
+        record = request.env['delivery.cash.handover'].browse(int(handover_id)).exists()
+        if not record:
+            return {
+                'verified': False,
+                'status': 'not_found',
+                'message': 'Cash handover record not found.',
+            }
+
+        try:
+            result = record.action_verify_cash_handover_otp(otp)
+            return {
+                'verified': True,
+                'status': result['status'],
+                'handover_id': record.id,
+                'verified_at': result.get('verified_at'),
+            }
+        except (ValidationError, UserError, AccessError) as exc:
+            return {
+                'verified': False,
+                'status': 'failed',
+                'message': exc.args[0] if exc.args else str(exc),
+            }
 
     @http.route('/api/delivery/cod_reconciliation', type='json', auth='none', methods=['POST'], csrf=False)
     def api_cod_reconciliation(self, order_id, driver_user_id, amount_collected, journal_id, payment_reference=None,
