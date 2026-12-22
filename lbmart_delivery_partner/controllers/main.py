@@ -15,6 +15,7 @@ from odoo import http
 from odoo.http import request
 from odoo.exceptions import UserError
 import socket
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -1642,6 +1643,45 @@ class DeliveryPartnerAPI(http.Controller):
             _logger.error(f"Get Driver Deliveries Error: {str(e)}", exc_info=True)
             return {'status': 'error', 'message': str(e)}
 
+    @http.route(
+        '/api/delivery/cash-handover/verify-otp',
+        type='json',
+        auth='user',
+        methods=['POST'],
+        csrf=False,
+    )
+    def verify_cash_handover_otp(self, handover_id=None, otp=None, **kwargs):
+        if not handover_id or not otp:
+            return {
+                'verified': False,
+                'status': 'error',
+                'message': 'handover_id and otp are required.',
+            }
+
+        record = request.env['delivery.cash.handover'].browse(int(handover_id)).exists()
+        if not record:
+            return {
+                'verified': False,
+                'status': 'not_found',
+                'message': 'Cash handover record not found.',
+            }
+
+        try:
+            result = record.action_verify_cash_handover_otp(otp)
+            return {
+                'verified': True,
+                'status': result['status'],
+                'handover_id': record.id,
+                'verified_at': result.get('verified_at'),
+            }
+        except (ValidationError, UserError, AccessError) as exc:
+            return {
+                'verified': False,
+                'status': 'failed',
+                'message': exc.args[0] if exc.args else str(exc),
+            }
+
+
     @http.route('/api/delivery/cod_reconciliation', type='json', auth='none', methods=['POST'], csrf=False)
     def api_cod_reconciliation(self, order_id, driver_user_id, amount_collected, journal_id, payment_reference=None,
                                payment_method_line_id=None):
@@ -1971,6 +2011,8 @@ class DeliveryPartnerAPI(http.Controller):
 
             return {'status': 'error', 'message': str(e)}
 
+
+
     @http.route('/api/delivery/pickings/cancelled', type='json', auth='none', methods=['POST'], csrf=False)
     def api_get_cancelled_pickings(self, driver_user_id):
         """
@@ -2130,7 +2172,7 @@ class DeliveryPartnerAPI(http.Controller):
                 limit=20,
             )
         )
-        return {'status': 'success', 'notifications': messages}
+        return {'status': 'success', 'notifications': messages} 
 
     # ==========================================
     # 10. DASHBOARD & SUMMARY METRICS
@@ -2479,7 +2521,7 @@ class DeliveryAndClientAPI(http.Controller):
 
             return {
                 'status': 'success',
-                'message': 'Account verified successfully!',
+                'message': 'Account verified and created successfully!',
                 'user_id': temp_user.id
             }
 
@@ -2527,10 +2569,10 @@ class DeliveryAndClientAPI(http.Controller):
 
         cleaned_phone = "".join(filter(str.isdigit, str(phone)))
         if len(cleaned_phone) < 10 or len(cleaned_phone) > 12:
-            return {
-                'status': 'error',
-                'message': 'Invalid mobile number. Please provide a valid 10 to 12 digit phone number.'
-            }
+                return {
+                    'status': 'error',
+                    'message': 'Invalid mobile number. Please provide a valid 10 to 12 digit phone number.'
+                }
 
         try:
             existing_user = request.env['res.users'].sudo().search([('login', '=', cleaned_email)], limit=1)
